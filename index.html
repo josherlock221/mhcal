@@ -3354,8 +3354,7 @@
         appState.lastSharpKey = null;
     }
 
-    async function loadSharpnessData(forceReload = false) {
-        const meta = externalDataMeta.sharpness;
+    // 예리도는 내부 DB.sharpness 고정 사용 (외부 sharpness.csv 미호출)
     function toggleTheme() {
         const htmlEl = document.documentElement;
         const willBeDark = !htmlEl.classList.contains('dark');
@@ -3367,79 +3366,6 @@
         calculateDamage();
         syncThemeToggleUI();
         showToast(willBeDark ? '다크 모드로 전환되었습니다.' : '라이트 모드로 전환되었습니다.');
-    }
-
-        const lines = splitCsvLines(res.text);
-        if (lines.length === 0) {
-            meta.source = 'builtin';
-            meta.error = '빈 파일';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        const firstCols = parseCsvLine(lines[0]);
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, {
-            key: ['key', 'id', 'sharpness', 'code', '예리도키', '키'],
-            name: ['name', 'label', '예리도', '이름'],
-            raw: ['raw', 'phys', 'rawmult', '물리', '물리배율'],
-            elem: ['elem', 'element', 'elemmult', '속성', '속성배율'],
-            special: ['special', 'isspecial', '특수']
-        });
-
-        let updatedCount = 0;
-        const startIdx = hasHeader ? 1 : 0;
-        for (let i = startIdx; i < lines.length; i++) {
-            const cols = parseCsvLine(lines[i]);
-            const rawKey = String(cols[colIdx.key ?? 0] || '').trim();
-            if (!rawKey) continue;
-
-            const rawMult = parseCsvNumber(cols[colIdx.raw ?? 2], undefined);
-            const elemMult = parseCsvNumber(cols[colIdx.elem ?? 3], undefined);
-            if (rawMult === undefined && elemMult === undefined) continue;
-
-            const isSpecial = Boolean(parseCsvBoolean(cols[colIdx.special ?? 4])) || rawKey === 'bladescaleHoning';
-            const targetGroup = isSpecial ? DB.sharpness.special : DB.sharpness.base;
-            const prev = SHARPNESS_DATA[rawKey] || {
-                name: rawKey,
-                raw: 1.0,
-                elem: 1.0,
-                selectCls: 'bg-slate-100 border-slate-300 text-slate-900'
-            };
-
-            const nextEntry = {
-                name: String(cols[colIdx.name ?? 1] || prev.name || rawKey).trim(),
-                raw: rawMult !== undefined ? rawMult : prev.raw,
-                elem: elemMult !== undefined ? elemMult : prev.elem,
-                selectCls: prev.selectCls
-            };
-
-            targetGroup[rawKey] = nextEntry;
-            SHARPNESS_DATA[rawKey] = nextEntry;
-            updatedCount++;
-        }
-
-        if (updatedCount === 0) {
-            meta.source = 'builtin';
-            meta.error = '유효 항목 없음';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-
-        if (pendingSharpnessRestore && SHARPNESS_DATA[pendingSharpnessRestore]) {
-            populateSharpnessSelect(pendingSharpnessRestore);
-            pendingSharpnessRestore = null;
-        } else {
-            populateSharpnessSelect(STATE.sharpness.key || 'white');
-        }
-
-        meta.source = 'csv';
-        meta.count = Object.keys(SHARPNESS_DATA).length;
-        meta.error = '';
-        meta.initialized = true;
-        updateDataSourceStatusUI();
-        return true;
     }
 
     // ------------------------------------------------------------------
@@ -3612,16 +3538,17 @@
         const partCols = normalizedHeaders
             .map((h, idx) => (/^part\d+$/.test(h) ? idx : -1))
             .filter(idx => idx !== -1);
+        const findHeaderIdx = (names) => normalizedHeaders.findIndex(h => names.includes(h));
         const pivotIdx = {
-            name: normalizedHeaders.indexOf('name'),
-            slash: normalizedHeaders.indexOf('slash'),
-            blunt: normalizedHeaders.indexOf('blunt'),
-            shot: normalizedHeaders.indexOf('shot'),
-            fire: normalizedHeaders.indexOf('fire'),
-            water: normalizedHeaders.indexOf('water'),
-            thunder: normalizedHeaders.indexOf('thunder'),
-            ice: normalizedHeaders.indexOf('ice'),
-            dragon: normalizedHeaders.indexOf('dragon')
+            name: findHeaderIdx(['name', 'monster', '몬스터', '몬스터명']),
+            slash: findHeaderIdx(['slash', 'sever', 'cut', '참격', '절단']),
+            blunt: findHeaderIdx(['blunt', 'impact', '타격']),
+            shot: findHeaderIdx(['shot', 'ammo', '탄', '탄육질']),
+            fire: findHeaderIdx(['fire', '불', '화']),
+            water: findHeaderIdx(['water', '물', '수']),
+            thunder: findHeaderIdx(['thunder', '번개', '뇌']),
+            ice: findHeaderIdx(['ice', '얼음', '빙']),
+            dragon: findHeaderIdx(['dragon', '용'])
         };
         const isPivotSchema = hasHeader && partCols.length > 0 && pivotIdx.name !== -1 && pivotIdx.slash !== -1;
 
@@ -3629,27 +3556,37 @@
             const monsterMap = new Map();
             for (let r = startIdx; r < lines.length; r++) {
                 const cols = parseCsvLine(lines[r]);
-                const monsterName = (cols[pivotIdx.name] || '').trim();
+                const monsterName = String(cols[pivotIdx.name] || '').trim();
                 if (!monsterName) continue;
 
+                const readPivotHz = (idx) => {
+                    if (idx === -1) return 0;
+                    const parsed = parseCsvNumber(cols[idx], 0);
+                    return sanitizeNumber(parsed, 0, 0, 200);
+                };
+
                 const hz = {
-                    sever: sanitizeNumber(cols[pivotIdx.slash], 0, 0, 200),
-                    blunt: sanitizeNumber(pivotIdx.blunt !== -1 ? cols[pivotIdx.blunt] : 0, 0, 0, 200),
-                    ammo: sanitizeNumber(pivotIdx.shot !== -1 ? cols[pivotIdx.shot] : 0, 0, 0, 200),
-                    fire: sanitizeNumber(pivotIdx.fire !== -1 ? cols[pivotIdx.fire] : 0, 0, 0, 200),
-                    water: sanitizeNumber(pivotIdx.water !== -1 ? cols[pivotIdx.water] : 0, 0, 0, 200),
-                    thunder: sanitizeNumber(pivotIdx.thunder !== -1 ? cols[pivotIdx.thunder] : 0, 0, 0, 200),
-                    ice: sanitizeNumber(pivotIdx.ice !== -1 ? cols[pivotIdx.ice] : 0, 0, 0, 200),
-                    dragon: sanitizeNumber(pivotIdx.dragon !== -1 ? cols[pivotIdx.dragon] : 0, 0, 0, 200)
+                    sever: readPivotHz(pivotIdx.slash),
+                    blunt: readPivotHz(pivotIdx.blunt),
+                    ammo: readPivotHz(pivotIdx.shot),
+                    fire: readPivotHz(pivotIdx.fire),
+                    water: readPivotHz(pivotIdx.water),
+                    thunder: readPivotHz(pivotIdx.thunder),
+                    ice: readPivotHz(pivotIdx.ice),
+                    dragon: readPivotHz(pivotIdx.dragon)
                 };
 
                 if (!monsterMap.has(monsterName)) {
                     monsterMap.set(monsterName, { name: monsterName, enrageMult: 1.00, parts: {} });
                 }
                 const entry = monsterMap.get(monsterName);
-                partCols.forEach(pIdx => {
-                    const partName = (cols[pIdx] || '').trim();
-                    if (!partName) return;
+                const partNames = Array.from(new Set(
+                    partCols
+                        .map(pIdx => String(cols[pIdx] || '').trim())
+                        .filter(Boolean)
+                ));
+                const targets = partNames.length > 0 ? partNames : ['기본'];
+                targets.forEach(partName => {
                     if (!entry.parts[partName]) entry.parts[partName] = {};
                     entry.parts[partName]['기본'] = { ...hz };
                 });
