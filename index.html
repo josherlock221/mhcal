@@ -3607,6 +3607,57 @@
         const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
         const startIdx = hasHeader ? 1 : 0;
 
+        // 피벗형 CSV (id,name,part1,part2,...,slash,blunt,shot,fire,water,thunder,ice,dragon) 지원
+        const normalizedHeaders = firstCols.map(normalizeCsvHeader);
+        const partCols = normalizedHeaders
+            .map((h, idx) => (/^part\d+$/.test(h) ? idx : -1))
+            .filter(idx => idx !== -1);
+        const pivotIdx = {
+            name: normalizedHeaders.indexOf('name'),
+            slash: normalizedHeaders.indexOf('slash'),
+            blunt: normalizedHeaders.indexOf('blunt'),
+            shot: normalizedHeaders.indexOf('shot'),
+            fire: normalizedHeaders.indexOf('fire'),
+            water: normalizedHeaders.indexOf('water'),
+            thunder: normalizedHeaders.indexOf('thunder'),
+            ice: normalizedHeaders.indexOf('ice'),
+            dragon: normalizedHeaders.indexOf('dragon')
+        };
+        const isPivotSchema = hasHeader && partCols.length > 0 && pivotIdx.name !== -1 && pivotIdx.slash !== -1;
+
+        if (isPivotSchema) {
+            const monsterMap = new Map();
+            for (let r = startIdx; r < lines.length; r++) {
+                const cols = parseCsvLine(lines[r]);
+                const monsterName = (cols[pivotIdx.name] || '').trim();
+                if (!monsterName) continue;
+
+                const hz = {
+                    sever: sanitizeNumber(cols[pivotIdx.slash], 0, 0, 200),
+                    blunt: sanitizeNumber(pivotIdx.blunt !== -1 ? cols[pivotIdx.blunt] : 0, 0, 0, 200),
+                    ammo: sanitizeNumber(pivotIdx.shot !== -1 ? cols[pivotIdx.shot] : 0, 0, 0, 200),
+                    fire: sanitizeNumber(pivotIdx.fire !== -1 ? cols[pivotIdx.fire] : 0, 0, 0, 200),
+                    water: sanitizeNumber(pivotIdx.water !== -1 ? cols[pivotIdx.water] : 0, 0, 0, 200),
+                    thunder: sanitizeNumber(pivotIdx.thunder !== -1 ? cols[pivotIdx.thunder] : 0, 0, 0, 200),
+                    ice: sanitizeNumber(pivotIdx.ice !== -1 ? cols[pivotIdx.ice] : 0, 0, 0, 200),
+                    dragon: sanitizeNumber(pivotIdx.dragon !== -1 ? cols[pivotIdx.dragon] : 0, 0, 0, 200)
+                };
+
+                if (!monsterMap.has(monsterName)) {
+                    monsterMap.set(monsterName, { name: monsterName, enrageMult: 1.00, parts: {} });
+                }
+                const entry = monsterMap.get(monsterName);
+                partCols.forEach(pIdx => {
+                    const partName = (cols[pIdx] || '').trim();
+                    if (!partName) return;
+                    if (!entry.parts[partName]) entry.parts[partName] = {};
+                    entry.parts[partName]['기본'] = { ...hz };
+                });
+            }
+            const pivotResult = Array.from(monsterMap.values());
+            if (pivotResult.length > 0) return pivotResult;
+        }
+
         const hasEnrageCol = colIdx.enrage !== undefined;
         const monsterMap = new Map();
 
