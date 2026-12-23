@@ -1151,16 +1151,16 @@
     const DB = {
         sharpness: {
             base: {
-                red: { name: '빨강', raw: 0.50, elem: 0.25, selectCls: 'bg-red-50 border-red-300 text-red-700' },
-                orange: { name: '주황', raw: 0.75, elem: 0.50, selectCls: 'bg-orange-50 border-orange-300 text-orange-700' },
-                yellow: { name: '노랑', raw: 1.00, elem: 0.75, selectCls: 'bg-yellow-50 border-yellow-300 text-amber-800' },
-                green: { name: '초록', raw: 1.05, elem: 1.00, selectCls: 'bg-emerald-50 border-emerald-300 text-emerald-700' },
-                blue: { name: '파랑', raw: 1.20, elem: 1.0625, selectCls: 'bg-blue-50 border-blue-300 text-blue-700' },
-                white: { name: '하양', raw: 1.32, elem: 1.15, selectCls: 'bg-slate-100 border-slate-300 text-slate-900' },
-                purple: { name: '보라', raw: 1.39, elem: 1.25, selectCls: 'bg-purple-50 border-purple-300 text-purple-700' }
+                red: { name: '빨강', raw: 0.5, elem: 0.25, color: '#b91c1c', darkColor: '#f87171', selectCls: 'bg-red-50 border-red-300 text-red-700' },
+                orange: { name: '주황', raw: 0.75, elem: 0.5, color: '#c2410c', darkColor: '#fb923c', selectCls: 'bg-orange-50 border-orange-300 text-orange-700' },
+                yellow: { name: '노랑', raw: 1, elem: 0.75, color: '#92400e', darkColor: '#facc15', selectCls: 'bg-yellow-50 border-yellow-300 text-amber-800' },
+                green: { name: '초록', raw: 1.05, elem: 1, color: '#047857', darkColor: '#34d399', selectCls: 'bg-emerald-50 border-emerald-300 text-emerald-700' },
+                blue: { name: '파랑', raw: 1.2, elem: 1.0625, color: '#1d4ed8', darkColor: '#60a5fa', selectCls: 'bg-blue-50 border-blue-300 text-blue-700' },
+                white: { name: '하양', raw: 1.32, elem: 1.15, color: '#0f172a', darkColor: '#f8fafc', selectCls: 'bg-slate-100 border-slate-300 text-slate-900' },
+                purple: { name: '보라', raw: 1.39, elem: 1.25, color: '#7e22ce', darkColor: '#c084fc', selectCls: 'bg-purple-50 border-purple-300 text-purple-700' }
             },
             special: {
-                bladescaleHoning: { name: '칼날비늘 연마', raw: 1.40, elem: 1.00, selectCls: 'bg-amber-50 border-amber-300 text-amber-800' }
+                bladescale_honing: { name: '칼날비늘 연마', raw: 1.4, elem: 1, color: '#92400e', darkColor: '#fbbf24', selectCls: 'bg-amber-50 border-amber-300 text-amber-800' }
             }
         },
         weaponBuffs: {
@@ -2274,7 +2274,6 @@
     const DATA_DIR_CANDIDATES = ['./data'];
     const DATA_CSV_URLS = {
         monsters: `${DATA_DIR}/monsters.csv`,
-        sharpness: `${DATA_DIR}/sharpness.csv`,
         skills: `${DATA_DIR}/skills.csv`,
         weaponMechanics: `${DATA_DIR}/weapon_mechanics.csv`,
         weaponSkills: `${DATA_DIR}/weapon_skills.csv`
@@ -2286,7 +2285,7 @@
 
     const externalDataMeta = {
         loading: true,
-        sharpness: { source: 'builtin', count: Object.keys(SHARPNESS_DATA).length, error: '', initialized: false },
+        sharpness: { source: 'builtin', count: Object.keys(SHARPNESS_DATA).length, error: '', initialized: true },
         skills: { source: 'builtin', count: DEFAULT_GAME_DB.skills.length, error: '', initialized: false },
         monsters: { source: 'empty', count: 0, error: '', initialized: false },
         weaponMechanics: { source: 'reserved', count: 0, error: '', initialized: false },
@@ -2363,7 +2362,6 @@
         const btn = getElement('dataSourceStatusBtn');
         if (!btn) return;
         const targets = [
-            { key: 'sharpness', label: '예리도', url: DATA_CSV_URLS.sharpness, unit: '개' },
             { key: 'skills', label: '스킬', url: DATA_CSV_URLS.skills, unit: '개' },
             { key: 'monsters', label: '육질', url: DATA_CSV_URLS.monsters, unit: '종' },
             { key: 'weaponSkills', label: '무기스킬', url: DATA_CSV_URLS.weaponSkills, unit: '건' }
@@ -2609,7 +2607,10 @@
             blue: 'blue', '파랑': 'blue', '청': 'blue',
             white: 'white', '하양': 'white', '백': 'white',
             purple: 'purple', '보라': 'purple', '자': 'purple',
-            bladescalehoning: 'bladescaleHoning', '칼날비늘연마': 'bladescaleHoning', '칼날비늘': 'bladescaleHoning'
+            bladescale_honing: 'bladescale_honing',
+            bladescalehoning: 'bladescale_honing',
+            '칼날비늘연마': 'bladescale_honing',
+            '칼날비늘': 'bladescale_honing'
         };
         const compact = normalizeCsvHeader(text);
         return aliasMap[lower] || aliasMap[compact] || text;
@@ -3326,15 +3327,20 @@
         const sel = getElement('sharpness');
         if (!sel) return;
 
+        const isDark = document.documentElement.classList.contains('dark');
+        const buildOptionHtml = ([key, info], fallbackColor, fallbackDarkColor) => {
+            const color = isDark
+                ? (info.darkColor || fallbackDarkColor)
+                : (info.color || fallbackColor);
+            const bgColor = isDark ? '#0f172a' : '#ffffff';
+            return `<option value="${escapeHtml(key)}" style="color:${color};background-color:${bgColor};font-weight:700;">${escapeHtml(info.name || key)}</option>`;
+        };
+
         const baseEntries = Object.entries(DB.sharpness?.base || {});
         const specialEntries = Object.entries(DB.sharpness?.special || {});
         const optionsHtml = [
-            ...baseEntries.map(([key, info]) =>
-                `<option value="${escapeHtml(key)}" class="bg-white text-slate-900">${escapeHtml(info.name || key)}</option>`
-            ),
-            ...specialEntries.map(([key, info]) =>
-                `<option value="${escapeHtml(key)}" class="bg-white text-amber-800">${escapeHtml(info.name || key)}</option>`
-            )
+            ...baseEntries.map(entry => buildOptionHtml(entry, '#0f172a', '#f8fafc')),
+            ...specialEntries.map(entry => buildOptionHtml(entry, '#92400e', '#fbbf24'))
         ].join('');
 
         if (optionsHtml) {
@@ -3350,17 +3356,18 @@
 
     async function loadSharpnessData(forceReload = false) {
         const meta = externalDataMeta.sharpness;
-        if (!forceReload && meta.initialized) return false;
-
-        const res = await fetchCsvText(DATA_CSV_URLS.sharpness);
-        if (!res.ok) {
-            meta.source = 'builtin';
-            meta.count = Object.keys(SHARPNESS_DATA).length;
-            meta.error = res.reason || '로드 실패';
-            meta.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
+    function toggleTheme() {
+        const htmlEl = document.documentElement;
+        const willBeDark = !htmlEl.classList.contains('dark');
+        htmlEl.classList.toggle('dark', willBeDark);
+        try {
+            localStorage.setItem(THEME_STORAGE_KEY, willBeDark ? 'dark' : 'light');
+        } catch (e) {}
+        populateSharpnessSelect(STATE.sharpness.key || getElement('sharpness')?.value || 'white');
+        calculateDamage();
+        syncThemeToggleUI();
+        showToast(willBeDark ? '다크 모드로 전환되었습니다.' : '라이트 모드로 전환되었습니다.');
+    }
 
         const lines = splitCsvLines(res.text);
         if (lines.length === 0) {
@@ -3414,15 +3421,18 @@
 
         if (updatedCount === 0) {
             meta.source = 'builtin';
-            meta.error = '파싱 결과 없음';
+            meta.error = '유효 항목 없음';
             meta.initialized = true;
             updateDataSourceStatusUI();
             return false;
         }
 
-        const restoreKey = pendingSharpnessRestore || getElement('sharpness')?.value || 'white';
-        pendingSharpnessRestore = null;
-        populateSharpnessSelect(restoreKey);
+        if (pendingSharpnessRestore && SHARPNESS_DATA[pendingSharpnessRestore]) {
+            populateSharpnessSelect(pendingSharpnessRestore);
+            pendingSharpnessRestore = null;
+        } else {
+            populateSharpnessSelect(STATE.sharpness.key || 'white');
+        }
 
         meta.source = 'csv';
         meta.count = Object.keys(SHARPNESS_DATA).length;
@@ -3516,8 +3526,7 @@
         externalDataMeta.loading = true;
         updateDataSourceStatusUI();
         try {
-            const [sharpUpdated, skillUpdated, monsterUpdated, weaponSkillsUpdated] = await Promise.all([
-                loadSharpnessData(true),
+            const [skillUpdated, monsterUpdated, weaponSkillsUpdated] = await Promise.all([
                 loadSkillsData(true),
                 loadMonsterData(true),
                 loadWeaponSkillsCsv(true)
@@ -3526,12 +3535,11 @@
                 renderAllSectors();
                 refreshWeaponSpecificUI();
             }
-            if (sharpUpdated || skillUpdated || monsterUpdated || weaponSkillsUpdated) {
+            if (skillUpdated || monsterUpdated || weaponSkillsUpdated) {
                 calculateDamage();
             }
             if (isManual) {
                 const loaded = [
-                    externalDataMeta.sharpness.source === 'csv' ? '예리도' : null,
                     externalDataMeta.skills.source === 'csv' ? '스킬' : null,
                     (externalDataMeta.monsters.source === 'csv' || externalDataMeta.monsters.source === 'loader') ? '육질' : null,
                     externalDataMeta.weaponSkills.source === 'csv' ? '무기스킬' : null
