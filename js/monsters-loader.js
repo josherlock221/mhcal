@@ -1,4 +1,4 @@
-const MONSTER_DATA_VERSION = '20261223-2'; // CSV 수정 후 올리면 캐시 즉시 갱신
+const MONSTER_DATA_VERSION = '20261223-3'; // CSV 수정 후 올리면 캐시 즉시 갱신
 const MONSTER_CSV_URL = `./data/monsters.csv?v=${MONSTER_DATA_VERSION}`;
 
 // 실제 HTML 요소 ID에 맞춘 매핑
@@ -34,7 +34,7 @@ const ELEMENT_TYPE_MAP = {
   none: 'none', '무속성': 'none', '': 'none',
 };
 
-// 기존 DB / STATE 구조에 연결
+// 기존 DB / STATE 구조에 연결 (내부 하드코딩 데이터 없음)
 window.DB = window.DB || {};
 DB.monsters = { list: [], byId: {}, byName: {} };
 
@@ -44,7 +44,7 @@ STATE.context = Object.assign({
   monsterName: '',
   partName: '',
   monsterState: '',
-  useManualHitzone: false,
+  useManualHitzone: true,
 }, STATE.context);
 
 /** RFC-4180 호환 CSV 파서 (UTF-8 BOM, 따옴표, CRLF 대응) */
@@ -355,20 +355,26 @@ async function initMonsterData(onCalculate) {
     DB.monsters = buildMonsterDB(headers, records);
 
     if (monsterEl) {
-      // CSV 줄 순서 그대로 노출 (맨 위 기본값은 CSV 첫 행인 cat_demo)
-      const selectedId = populateSelect(
-        monsterEl,
-        DB.monsters.list.map((m) => ({ value: m.id, label: m.name })),
-        STATE.context.monsterId
-      );
+      const items = [
+        { value: '', label: '직접 입력' },
+        ...DB.monsters.list.map((m) => ({ value: m.id, label: m.name })),
+      ];
+      const selectedId = populateSelect(monsterEl, items, STATE.context.monsterId);
       STATE.context.monsterId = selectedId;
-      STATE.context.monsterName = DB.monsters.byId[selectedId]?.name || '';
+      STATE.context.monsterName = selectedId ? (DB.monsters.byId[selectedId]?.name || '') : '';
       STATE.context.useManualHitzone = !selectedId;
     }
   } catch (err) {
     console.error('[monsters.csv] 로딩 실패:', err);
-    setMonsterStatus('CSV 로드 실패 (수동 입력 모드로 동작)');
-    return;
+    if (monsterEl) {
+      populateSelect(monsterEl, [{ value: '', label: '직접 입력' }], '');
+    }
+    STATE.context.monsterId = '';
+    STATE.context.monsterName = '';
+    STATE.context.partName = '';
+    STATE.context.monsterState = '';
+    STATE.context.useManualHitzone = true;
+    setMonsterStatus('CSV 로드 실패 (직접 입력 모드)');
   }
 
   syncMonsterUI(false);
