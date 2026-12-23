@@ -156,7 +156,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <div class="flex items-center bg-mh-bg p-1 rounded-xl border border-mh-border">
+                <div class="flex items-center bg-mh-bg p-1 rounded-xl border border-mh-border shrink-0">
                     <button id="navTab_calc" onclick="switchMainTab('calc')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition flex items-center gap-1.5 whitespace-nowrap bg-mh-gold text-white shadow">
                         <i data-lucide="calculator" class="w-3.5 h-3.5 shrink-0"></i><span>대미지 계산기</span>
                     </button>
@@ -210,7 +210,7 @@
                 </div>
             </section>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-[1fr_1fr_1fr_360px] gap-4 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_340px] gap-4 items-start">
                 <div class="space-y-4 min-w-0">
                     <section class="sector-card">
                         <div class="sector-header px-3 py-2 flex items-center justify-between">
@@ -1184,6 +1184,8 @@
                 const allowed = app.weaponSkillMap[wType];
                 if (allowed && allowed.size) return allowed.has(skill.id) || allowed.has(skill.name);
             }
+            const sec = String(skill.sector || '').toLowerCase();
+            if (['armor', 'crit', 'misc', 'group', 'series'].includes(sec)) return true;
             return !skill.weapons || skill.weapons.includes(wType);
         }
 
