@@ -3684,8 +3684,13 @@
                     updateDataSourceStatusUI();
                     return true;
                 }
+                const preview = String(csvRes.text || '').slice(0, 160).replace(/\s+/g, ' ');
                 monsterDataMeta.error = 'CSV 파싱 결과 없음';
-                console.warn(`[MHWs Calc] ${MONSTER_CSV_URL} 파싱 결과가 비어 있습니다.`);
+                console.warn(`[MHWs Calc] ${MONSTER_CSV_URL} 파싱 결과가 비어 있습니다.`, {
+                    loadedUrl: csvRes.url,
+                    length: String(csvRes.text || '').length,
+                    preview
+                });
             } else {
                 monsterDataMeta.error = csvRes.reason;
             }
