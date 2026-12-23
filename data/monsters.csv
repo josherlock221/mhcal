@@ -1,4 +1,4 @@
-﻿id,name,part1,part2,slash,blunt,shot,fire,water,thunder,ice,dragon
+﻿id,name,part,state,slash,blunt,shot,fire,water,thunder,ice,dragon
 cat_demo,고양이 훈련 통 펀처,머리,단단함,40,40,40,15,15,15,15,15
 cat_demo,고양이 훈련 통 펀처,머리,부드러움,80,80,80,30,30,30,30,30
 cat_demo,고양이 훈련 통 펀처,머리,상처,100,100,100,30,30,30,30,30
