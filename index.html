@@ -3576,7 +3576,10 @@
     // 외부 몬스터 육질 CSV 텍스트 -> MONSTER_PRESETS 배열 파싱
     function parseMonsterCsvText(csvText) {
         const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return [];
+        if (lines.length === 0) {
+            console.warn('[MHWs Calc] monsters.csv 유효 라인이 0개입니다.');
+            return [];
+        }
 
         const firstCols = parseCsvLine(lines[0]);
         const headerAlias = {
@@ -3633,7 +3636,16 @@
                 dragon: readNum('dragon', 10)
             };
         }
-        return Array.from(monsterMap.values());
+        const result = Array.from(monsterMap.values());
+        if (result.length === 0) {
+            console.warn('[MHWs Calc] monsters.csv 헤더/행 매칭 실패:', {
+                totalLines: lines.length,
+                firstRow: firstCols,
+                hasHeader,
+                colIdx
+            });
+        }
+        return result;
     }
 
     // [수정 2] 내장 몬스터 폴백 제거 후 source를 'empty' 기준으로 통일
