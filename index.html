@@ -2316,8 +2316,13 @@
         }
 
         const fileName = String(url).split('/').pop();
+        const basePath = location.pathname.endsWith('/')
+            ? location.pathname
+            : location.pathname.replace(/[^/]+$/, '');
         const tryUrls = Array.from(new Set([
             url,
+            `${DATA_DIR}/${fileName}`,
+            `${basePath}data/${fileName}`,
             ...DATA_DIR_CANDIDATES.map(dir => `${dir}/${fileName}`)
         ]));
 
@@ -2331,9 +2336,10 @@
                 }
                 lastStatus = `HTTP ${res.status} (${candidate})`;
             } catch (e) {
-                lastStatus = `요청 실패 (${candidate})`;
+                lastStatus = `요청 실패 (${candidate}): ${e?.message || 'network'}`;
             }
         }
+        console.warn('[MHWs Calc] CSV fetch 실패:', { url, tryUrls, lastStatus });
         return { ok: false, reason: lastStatus || 'HTTP 404', text: '' };
     }
 
@@ -2362,11 +2368,12 @@
         const targets = [
             { key: 'sharpness', label: '예리도', url: DATA_CSV_URLS.sharpness, unit: '개' },
             { key: 'skills', label: '스킬', url: DATA_CSV_URLS.skills, unit: '개' },
-            { key: 'monsters', label: '육질', url: DATA_CSV_URLS.monsters, unit: '종' }
+            { key: 'monsters', label: '육질', url: DATA_CSV_URLS.monsters, unit: '종' },
+            { key: 'weaponSkills', label: '무기스킬', url: DATA_CSV_URLS.weaponSkills, unit: '건' }
         ];
-        const loadedCount = targets.filter(t => externalDataMeta[t.key].source === 'csv' || externalDataMeta[t.key].source === 'loader').length;
+        const loadedCount = targets.filter(t => externalDataMeta[t.key]?.source === 'csv' || externalDataMeta[t.key]?.source === 'loader').length;
         const summaryLines = targets.map(t => {
-            const m = externalDataMeta[t.key];
+            const m = externalDataMeta[t.key] || { source: 'empty', count: 0, error: '' };
             const srcName = m.source === 'csv' ? 'CSV' : (m.source === 'loader' ? '로더' : (m.source === 'empty' ? '미로드' : '내장'));
             const errNote = m.error ? ` (${m.error})` : '';
             return `${t.label}: ${srcName} ${m.count}${t.unit}${errNote}`;
@@ -2383,7 +2390,9 @@
             btn.textContent = `CSV ${loadedCount}/${targets.length}`;
             btn.className = 'px-2.5 py-1.5 text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg transition whitespace-nowrap';
         } else {
-            btn.textContent = '내장 데이터';
+            const firstErr = targets.map(t => externalDataMeta[t.key]?.error).find(Boolean);
+            btn.textContent = location.protocol === 'file:' ? '로컬(file://)' : '내장 데이터';
+            if (firstErr) btn.title = `${btn.title}\n최근 오류: ${firstErr}`;
             btn.className = 'px-2.5 py-1.5 text-[11px] font-bold bg-mh-bg hover:bg-mh-cardHover text-mh-muted border border-mh-border rounded-lg transition whitespace-nowrap';
         }
     }
@@ -2585,6 +2594,28 @@
         if (!text) return null;
         const tokens = text.split(/[|;/,]+/).map(normalizeFn).filter(Boolean);
         return tokens.length > 0 ? Array.from(new Set(tokens)) : null;
+    }
+
+    // 예리도 키/한글명/영문 별칭을 내부 예리도 키로 정규화
+    function resolveSharpnessKey(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return '';
+        const lower = text.toLowerCase();
+        if (SHARPNESS_DATA[text]) return text;
+        if (SHARPNESS_DATA[lower]) return lower;
+
+        const aliasMap = {
+            red: 'red', '빨강': 'red', '적': 'red',
+            orange: 'orange', '주황': 'orange', '등': 'orange',
+            yellow: 'yellow', '노랑': 'yellow', '황': 'yellow',
+            green: 'green', '초록': 'green', '녹': 'green',
+            blue: 'blue', '파랑': 'blue', '청': 'blue',
+            white: 'white', '하양': 'white', '백': 'white',
+            purple: 'purple', '보라': 'purple', '자': 'purple',
+            bladescalehoning: 'bladescaleHoning', '칼날비늘연마': 'bladescaleHoning', '칼날비늘': 'bladescaleHoning'
+        };
+        const compact = normalizeCsvHeader(text);
+        return aliasMap[lower] || aliasMap[compact] || text;
     }
 
     function parseCsvArrayOrNumber(raw) {
