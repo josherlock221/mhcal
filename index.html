@@ -1217,8 +1217,8 @@
 
     function getWeaponPhysicalDamageType(wType) {
         if (wType === 'HAM' || wType === 'HH') return 'blunt';
-        if (wType === 'LBG' || wType === 'HBG' || wType === 'BOW') return 'ammo';
-        return 'sever';
+        if (wType === 'LBG' || wType === 'HBG' || wType === 'BOW') return 'shot';
+        return 'slash';
     }
 
     // 무기 강화(자체 버프) 데이터
@@ -2991,9 +2991,9 @@
             Object.entries(statesObj).forEach(([stateName, hz]) => {
                 if (!hz || typeof hz !== 'object') return;
                 out[partName][stateName] = {
-                    sever: sanitizeNumber(hz.sever, 0, 0, 200),
+                    slash: sanitizeNumber(hz.slash ?? hz.sever, 0, 0, 200),
                     blunt: sanitizeNumber(hz.blunt, 0, 0, 200),
-                    ammo: sanitizeNumber(hz.ammo, 0, 0, 200),
+                    shot: sanitizeNumber(hz.shot ?? hz.ammo, 0, 0, 200),
                     fire: sanitizeNumber(hz.fire, 0, 0, 200),
                     water: sanitizeNumber(hz.water, 0, 0, 200),
                     thunder: sanitizeNumber(hz.thunder, 0, 0, 200),
@@ -3019,9 +3019,9 @@
             enrage: ['enrage', 'enragemult', '분노보정', '분노'],
             part: ['part', '부위', 'partname', '부위명'],
             state: ['state', '상태', 'condition', 'subpart', '부위상태'],
-            sever: ['sever', 'cut', '참격', '절단'],
+            slash: ['slash', 'sever', 'cut', '참격', '절단'],
             blunt: ['blunt', 'impact', '타격'],
-            ammo: ['ammo', 'shot', '탄', '탄육질'],
+            shot: ['shot', 'ammo', '탄', '탄환', '탄육질'],
             fire: ['fire', '불', '화'],
             water: ['water', '물', '수'],
             thunder: ['thunder', '번개', '뇌'],
@@ -3064,9 +3064,9 @@
                 };
 
                 const hz = {
-                    sever: readPivotHz(pivotIdx.slash),
+                    slash: readPivotHz(pivotIdx.slash),
                     blunt: readPivotHz(pivotIdx.blunt),
-                    ammo: readPivotHz(pivotIdx.shot),
+                    shot: readPivotHz(pivotIdx.shot),
                     fire: readPivotHz(pivotIdx.fire),
                     water: readPivotHz(pivotIdx.water),
                     thunder: readPivotHz(pivotIdx.thunder),
@@ -3120,9 +3120,9 @@
             const entry = monsterMap.get(monsterName);
             if (!entry.parts[partName]) entry.parts[partName] = {};
             entry.parts[partName][stateName] = {
-                sever: readNum('sever', 3),
+                slash: readNum('slash', 3),
                 blunt: readNum('blunt', 4),
-                ammo: readNum('ammo', 5),
+                shot: readNum('shot', 5),
                 fire: readNum('fire', 6),
                 water: readNum('water', 7),
                 thunder: readNum('thunder', 8),
