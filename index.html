@@ -1642,25 +1642,22 @@
     }
 
     function isSkillAvailableForWeapon(item, wType) {
-        // CSV로 로드된 무기-스킬 매핑이 있으면 우선 적용하고, 미로드/빈 매핑 시 기존 item.weapons 폴백 유지
-        const allowedSet = WEAPON_SKILL_MAP?.[wType];
-        if (externalDataMeta?.weaponSkills?.source === 'csv' && allowedSet && allowedSet.size > 0) {
-            const nameKey = item?.name || '';
-            const idKey = item?.id || '';
-            const csvIdKey = item?.csvId || '';
-            if (
-                (nameKey && allowedSet.has(nameKey)) ||
-                (idKey && allowedSet.has(idKey)) ||
-                (csvIdKey && allowedSet.has(csvIdKey))
-            ) {
-                return true;
+        if (!item) return true;
+        // 무기 스킬 섹터만 weapon_skills.csv 매핑을 우선 적용하고,
+        // 방어구/회심/기타/그룹/시리즈 섹터는 CSV 누락으로 날아가지 않도록 기존 무기 제한 로직을 유지
+        if (item.sector === 'weapon') {
+            const allowedSet = WEAPON_SKILL_MAP?.[wType];
+            if (externalDataMeta?.weaponSkills?.source === 'csv' && allowedSet && allowedSet.size > 0) {
+                const candidates = [item.name, item.id, item.csvId].filter(Boolean);
+                const matched = candidates.some(key => allowedSet.has(key));
+                if (matched) return true;
+                if (Array.isArray(item.weapons)) {
+                    return item.weapons.includes(wType);
+                }
+                return false;
             }
-            if (Array.isArray(item?.weapons)) {
-                return item.weapons.includes(wType);
-            }
-            return false;
         }
-        if (!item || !item.weapons) return true;
+        if (!item.weapons) return true;
         return item.weapons.includes(wType);
     }
 
