@@ -1642,20 +1642,27 @@
     }
 
     function isSkillAvailableForWeapon(item, wType) {
-  const allowedSet = WEAPON_SKILL_MAP?.[wType];
-  if (externalDataMeta?.weaponSkills?.source === 'csv' && allowedSet && allowedSet.size > 0) {
-    const key = item?.name || item?.id || '';
-    if (allowedSet.has(key) || (item?.id && allowedSet.has(item.id))) {
-      return true;
+        // CSV로 로드된 무기-스킬 매핑이 있으면 우선 적용하고, 미로드/빈 매핑 시 기존 item.weapons 폴백 유지
+        const allowedSet = WEAPON_SKILL_MAP?.[wType];
+        if (externalDataMeta?.weaponSkills?.source === 'csv' && allowedSet && allowedSet.size > 0) {
+            const nameKey = item?.name || '';
+            const idKey = item?.id || '';
+            const csvIdKey = item?.csvId || '';
+            if (
+                (nameKey && allowedSet.has(nameKey)) ||
+                (idKey && allowedSet.has(idKey)) ||
+                (csvIdKey && allowedSet.has(csvIdKey))
+            ) {
+                return true;
+            }
+            if (Array.isArray(item?.weapons)) {
+                return item.weapons.includes(wType);
+            }
+            return false;
+        }
+        if (!item || !item.weapons) return true;
+        return item.weapons.includes(wType);
     }
-    if (Array.isArray(item?.weapons)) {
-      return item.weapons.includes(wType);
-    }
-    return false;
-  }
-  if (!item || !item.weapons) return true;
-  return item.weapons.includes(wType);
-}
 
     // 비주류 설정 숨기기 토글 시 숨길 스킬 ID 목록
     const NON_META_SKILL_IDS = new Set([
@@ -2272,8 +2279,8 @@
         monsters: `${DATA_DIR}/monsters.csv`,
         sharpness: `${DATA_DIR}/sharpness.csv`,
         skills: `${DATA_DIR}/skills.csv`,
-        weaponMechanics: `${DATA_DIR}/weapon_mechanics.csv`
-        weaponSkills: `${DATA_DIR}/weapon_skills.csv`,
+        weaponMechanics: `${DATA_DIR}/weapon_mechanics.csv`,
+        weaponSkills: `${DATA_DIR}/weapon_skills.csv`
     };
     const MONSTER_CSV_URL = DATA_CSV_URLS.monsters;
 
@@ -2285,7 +2292,7 @@
         sharpness: { source: 'builtin', count: Object.keys(SHARPNESS_DATA).length, error: '', initialized: false },
         skills: { source: 'builtin', count: DEFAULT_GAME_DB.skills.length, error: '', initialized: false },
         monsters: { source: 'empty', count: 0, error: '', initialized: false },
-        weaponMechanics: { source: 'reserved', count: 0, error: '', initialized: false }
+        weaponMechanics: { source: 'reserved', count: 0, error: '', initialized: false },
         weaponSkills: { source: 'empty', count: 0, error: '', initialized: false }
     };
     const monsterDataMeta = externalDataMeta.monsters;
@@ -2301,45 +2308,6 @@
         if (src === 'empty') return '미로드';
         return '내장';
     }
-function parseWeaponSkillsCsvText(csvText) {
-  const rows = parseCsvRows(csvText);
-  if (!rows.length) return {};
-
-  const header = rows[0].map(h => String(h || '').trim());
-  const map = {};
-
-  if (header.includes('weapon') && header.includes('skill') && header.includes('enabled')) {
-    const wIdx = header.indexOf('weapon');
-    const sIdx = header.indexOf('skill');
-    const eIdx = header.indexOf('enabled');
-
-    for (let i = 1; i < rows.length; i++) {
-      const r = rows[i];
-      const weapon = String(r[wIdx] || '').trim();
-      const skill = String(r[sIdx] || '').trim();
-      const enabled = Number(String(r[eIdx] || '0').trim()) === 1;
-      if (!weapon || !skill) continue;
-      if (!map[weapon]) map[weapon] = new Set();
-      if (enabled) map[weapon].add(skill);
-    }
-    return map;
-  }
-
-  const weapons = header.slice(1);
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    const skill = String(r[0] || '').trim();
-    if (!skill) continue;
-    weapons.forEach((weapon, j) => {
-      if (!weapon) return;
-      if (!map[weapon]) map[weapon] = new Set();
-      if (Number(String(r[j + 1] || '0').trim()) === 1) {
-        map[weapon].add(skill);
-      }
-    });
-  }
-  return map;
-}
 
     // HTTP/HTTPS 환경에서 CSV 파일을 UTF-8/EUC-KR 자동 감지해 읽어오는 공통 로더 (배포 경로 폴백 지원)
     async function fetchCsvText(url) {
@@ -3324,155 +3292,193 @@ function parseWeaponSkillsCsvText(csvText) {
         updateDataSourceStatusUI();
         return true;
     }
-let WEAPON_SKILL_MAP = {};
 
-async function loadWeaponSkillsCsv(forceReload = false) {
-  const meta = externalDataMeta.weaponSkills;
-  if (!forceReload && meta.initialized) return false;
-
-  const res = await fetchCsvText(DATA_CSV_URLS.weaponSkills);
-  if (!res.ok) {
-    meta.source = 'builtin';
-    meta.count = 0;
-    meta.error = res.reason || '로드 실패';
-    meta.initialized = true;
-    if (typeof updateDataSourceStatusUI === 'function') updateDataSourceStatusUI();
-    return false;
-  }
-
-  const parsed = parseWeaponSkillsCsvText(res.text);
-  WEAPON_SKILL_MAP = parsed;
-  meta.source = 'csv';
-  meta.count = Object.values(parsed).reduce((sum, set) => sum + set.size, 0);
-  meta.error = '';
-  meta.initialized = true;
-  if (typeof updateDataSourceStatusUI === 'function') updateDataSourceStatusUI();
-  return true;
-}
-
-    // ------------------------------------------------------------------
-    // [1] 예리도 CSV (./data/sharpness.csv) 파싱 및 동기화
-    // ------------------------------------------------------------------
-    const SHARPNESS_NAME_TO_KEY = {
-        '빨강': 'red', red: 'red',
-        '주황': 'orange', orange: 'orange',
-        '노랑': 'yellow', yellow: 'yellow',
-        '초록': 'green', green: 'green',
-        '파랑': 'blue', blue: 'blue',
-        '하양': 'white', white: 'white',
-        '보라': 'purple', purple: 'purple',
-        '칼날비늘연마': 'bladescaleHoning', bladescalehoning: 'bladescaleHoning'
-    };
-
-    function resolveSharpnessKey(rawKey, rawName = '') {
-        const normKey = normalizeCsvHeader(rawKey);
-        if (SHARPNESS_NAME_TO_KEY[normKey]) return SHARPNESS_NAME_TO_KEY[normKey];
-        const normName = normalizeCsvHeader(rawName);
-        if (SHARPNESS_NAME_TO_KEY[normName]) return SHARPNESS_NAME_TO_KEY[normName];
-        return String(rawKey || '').trim() || String(rawName || '').trim();
-    }
-
-    // [수정 1] 예리도 드롭다운을 단일 평면 목록으로 렌더링하고 초기 색상 클래스까지 동기화
-    function populateSharpnessSelect(defaultKey = 'white') {
+    // 예리도 셀렉트 옵션 동기화 및 외부 sharpness.csv 로더 (누락된 참조 보완)
+    function populateSharpnessSelect(preferredKey = 'white') {
         const sel = getElement('sharpness');
         if (!sel) return;
-        const prev = defaultKey || sel.value || 'white';
-        const allEntries = { ...(DB.sharpness.base || {}), ...(DB.sharpness.special || {}) };
-        sel.innerHTML = Object.entries(allEntries)
-            .map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v.name)}</option>`)
-            .join('');
-        const resolvedKey = SHARPNESS_DATA[prev] ? prev : 'white';
-        sel.value = resolvedKey;
-        const sharpObj = SHARPNESS_DATA[resolvedKey] || SHARPNESS_DATA.white;
-        if (sharpObj) {
-            sel.className = `w-full border rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition ${sharpObj.selectCls}`;
-        }
-        appState.lastSharpKey = resolvedKey;
-    }
 
-    function parseSharpnessCsvText(csvText) {
-        const lines = splitCsvLines(csvText);
-        if (lines.length === 0) return null;
+        const baseEntries = Object.entries(DB.sharpness?.base || {});
+        const specialEntries = Object.entries(DB.sharpness?.special || {});
+        const optionsHtml = [
+            ...baseEntries.map(([key, info]) =>
+                `<option value="${escapeHtml(key)}" class="bg-white text-slate-900">${escapeHtml(info.name || key)}</option>`
+            ),
+            ...specialEntries.map(([key, info]) =>
+                `<option value="${escapeHtml(key)}" class="bg-white text-amber-800">${escapeHtml(info.name || key)}</option>`
+            )
+        ].join('');
 
-        const firstCols = parseCsvLine(lines[0]);
-        const headerAlias = {
-            key: ['key', 'id', 'code', '키', '코드', '예리도코드'],
-            name: ['name', 'label', 'sharpness', '예리도', '이름', '명칭'],
-            group: ['group', 'category', 'type', '구분', '분류', '그룹'],
-            raw: ['raw', 'rawmult', 'phys', 'physical', 'physmult', '물리', '물리배율', '물리보정'],
-            elem: ['elem', 'elemmult', 'element', 'elementmult', '속성', '속성배율', '속성보정'],
-            selectCls: ['selectcls', 'class', 'style', '스타일']
-        };
-        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        const startIdx = hasHeader ? 1 : 0;
-
-        const nextBase = {};
-        const nextSpecial = {};
-        let count = 0;
-
-        for (let r = startIdx; r < lines.length; r++) {
-            const cols = parseCsvLine(lines[r]);
-            const rawKey = colIdx.key !== undefined ? cols[colIdx.key] : (hasHeader ? '' : cols[0]);
-            const rawName = colIdx.name !== undefined ? cols[colIdx.name] : (hasHeader ? '' : cols[1]);
-            const rawVal = parseCsvNumber(colIdx.raw !== undefined ? cols[colIdx.raw] : (hasHeader ? undefined : cols[2]), undefined);
-            const elemVal = parseCsvNumber(colIdx.elem !== undefined ? cols[colIdx.elem] : (hasHeader ? undefined : cols[3]), undefined);
-            const groupRaw = normalizeCsvHeader(colIdx.group !== undefined ? cols[colIdx.group] : (hasHeader ? '' : cols[4]));
-            const clsRaw = colIdx.selectCls !== undefined ? cols[colIdx.selectCls] : '';
-
-            const key = resolveSharpnessKey(rawKey, rawName);
-            if (!key || rawVal === undefined || elemVal === undefined) continue;
-
-            const existing = DEFAULT_SHARPNESS_DB.base[key] || DEFAULT_SHARPNESS_DB.special[key];
-            const entry = {
-                name: rawName || existing?.name || key,
-                raw: rawVal,
-                elem: elemVal,
-                selectCls: clsRaw || existing?.selectCls || 'bg-slate-100 border-slate-300 text-slate-900'
-            };
-            const isSpecial = groupRaw.includes('spec') || groupRaw.includes('특수') || Boolean(DEFAULT_SHARPNESS_DB.special[key]);
-            if (isSpecial) nextSpecial[key] = entry;
-            else nextBase[key] = entry;
-            count++;
+        if (optionsHtml) {
+            sel.innerHTML = optionsHtml;
         }
 
-        if (count === 0) return null;
-        return { base: nextBase, special: nextSpecial, count };
+        const nextKey = SHARPNESS_DATA[preferredKey] ? preferredKey : 'white';
+        sel.value = nextKey;
+        STATE.sharpness.key = nextKey;
+        STATE.sharpness.isSpecial = Boolean(DB.sharpness?.special?.[nextKey]);
+        appState.lastSharpKey = null;
     }
 
     async function loadSharpnessData(forceReload = false) {
-        if (!forceReload && externalDataMeta.sharpness.initialized) return false;
+        const meta = externalDataMeta.sharpness;
+        if (!forceReload && meta.initialized) return false;
+
         const res = await fetchCsvText(DATA_CSV_URLS.sharpness);
         if (!res.ok) {
-            externalDataMeta.sharpness.source = 'builtin';
-            externalDataMeta.sharpness.count = Object.keys(SHARPNESS_DATA).length;
-            externalDataMeta.sharpness.error = res.reason;
-            externalDataMeta.sharpness.initialized = true;
-            updateDataSourceStatusUI();
-            return false;
-        }
-        const parsed = parseSharpnessCsvText(res.text);
-        if (!parsed) {
-            externalDataMeta.sharpness.source = 'builtin';
-            externalDataMeta.sharpness.count = Object.keys(SHARPNESS_DATA).length;
-            externalDataMeta.sharpness.error = '파싱 실패 또는 빈 파일';
-            externalDataMeta.sharpness.initialized = true;
+            meta.source = 'builtin';
+            meta.count = Object.keys(SHARPNESS_DATA).length;
+            meta.error = res.reason || '로드 실패';
+            meta.initialized = true;
             updateDataSourceStatusUI();
             return false;
         }
 
-        DB.sharpness.base = parsed.base;
-        DB.sharpness.special = parsed.special;
-        Object.keys(SHARPNESS_DATA).forEach(k => delete SHARPNESS_DATA[k]);
-        Object.assign(SHARPNESS_DATA, DB.sharpness.base, DB.sharpness.special);
+        const lines = splitCsvLines(res.text);
+        if (lines.length === 0) {
+            meta.source = 'builtin';
+            meta.error = '빈 파일';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
 
-        const targetSharpKey = pendingSharpnessRestore || getElement('sharpness')?.value || 'white';
+        const firstCols = parseCsvLine(lines[0]);
+        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, {
+            key: ['key', 'id', 'sharpness', 'code', '예리도키', '키'],
+            name: ['name', 'label', '예리도', '이름'],
+            raw: ['raw', 'phys', 'rawmult', '물리', '물리배율'],
+            elem: ['elem', 'element', 'elemmult', '속성', '속성배율'],
+            special: ['special', 'isspecial', '특수']
+        });
+
+        let updatedCount = 0;
+        const startIdx = hasHeader ? 1 : 0;
+        for (let i = startIdx; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            const rawKey = String(cols[colIdx.key ?? 0] || '').trim();
+            if (!rawKey) continue;
+
+            const rawMult = parseCsvNumber(cols[colIdx.raw ?? 2], undefined);
+            const elemMult = parseCsvNumber(cols[colIdx.elem ?? 3], undefined);
+            if (rawMult === undefined && elemMult === undefined) continue;
+
+            const isSpecial = Boolean(parseCsvBoolean(cols[colIdx.special ?? 4])) || rawKey === 'bladescaleHoning';
+            const targetGroup = isSpecial ? DB.sharpness.special : DB.sharpness.base;
+            const prev = SHARPNESS_DATA[rawKey] || {
+                name: rawKey,
+                raw: 1.0,
+                elem: 1.0,
+                selectCls: 'bg-slate-100 border-slate-300 text-slate-900'
+            };
+
+            const nextEntry = {
+                name: String(cols[colIdx.name ?? 1] || prev.name || rawKey).trim(),
+                raw: rawMult !== undefined ? rawMult : prev.raw,
+                elem: elemMult !== undefined ? elemMult : prev.elem,
+                selectCls: prev.selectCls
+            };
+
+            targetGroup[rawKey] = nextEntry;
+            SHARPNESS_DATA[rawKey] = nextEntry;
+            updatedCount++;
+        }
+
+        if (updatedCount === 0) {
+            meta.source = 'builtin';
+            meta.error = '파싱 결과 없음';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
+
+        const restoreKey = pendingSharpnessRestore || getElement('sharpness')?.value || 'white';
         pendingSharpnessRestore = null;
-        populateSharpnessSelect(targetSharpKey);
+        populateSharpnessSelect(restoreKey);
 
-        externalDataMeta.sharpness.source = 'csv';
-        externalDataMeta.sharpness.count = parsed.count;
-        externalDataMeta.sharpness.error = '';
-        externalDataMeta.sharpness.initialized = true;
+        meta.source = 'csv';
+        meta.count = Object.keys(SHARPNESS_DATA).length;
+        meta.error = '';
+        meta.initialized = true;
+        updateDataSourceStatusUI();
+        return true;
+    }
+
+    // ------------------------------------------------------------------
+    // [3] 무기별 스킬 매핑 CSV (./data/weapon_skills.csv) 파싱 및 로드
+    // ------------------------------------------------------------------
+    let WEAPON_SKILL_MAP = {};
+
+    function parseWeaponSkillsCsvText(csvText) {
+        const lines = splitCsvLines(csvText);
+        if (lines.length === 0) return {};
+
+        const rows = lines.map(parseCsvLine);
+        const header = rows[0].map(h => String(h || '').trim());
+        const headerNorm = header.map(normalizeCsvHeader);
+        const map = {};
+
+        const wIdx = headerNorm.findIndex(h => ['weapon', '무기', '무기종류'].includes(h));
+        const sIdx = headerNorm.findIndex(h => ['skill', 'skillname', '스킬', '스킬명'].includes(h));
+        const eIdx = headerNorm.findIndex(h => ['enabled', 'active', 'allowed', '활성', '사용'].includes(h));
+
+        const ensureWeaponSet = (weaponToken) => {
+            const code = tryNormalizeWeaponCode(weaponToken) || String(weaponToken || '').trim();
+            if (!code) return null;
+            if (!map[code]) map[code] = new Set();
+            return map[code];
+        };
+
+        if (wIdx !== -1 && sIdx !== -1) {
+            for (let i = 1; i < rows.length; i++) {
+                const r = rows[i];
+                const weaponRaw = String(r[wIdx] || '').trim();
+                const skillName = String(r[sIdx] || '').trim();
+                if (!weaponRaw || !skillName) continue;
+                const enabled = eIdx === -1 ? true : (Number(String(r[eIdx] ?? '0').trim()) === 1);
+                const set = ensureWeaponSet(weaponRaw);
+                if (set && enabled) set.add(skillName);
+            }
+            return map;
+        }
+
+        // 폴백: 기존 '무기 섹터,대검,태도,...' 행렬 형식
+        const weaponCols = header.slice(1);
+        for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            const skillName = String(r[0] || '').trim();
+            if (!skillName) continue;
+            weaponCols.forEach((weaponRaw, j) => {
+                if (!weaponRaw) return;
+                const set = ensureWeaponSet(weaponRaw);
+                if (set && Number(String(r[j + 1] ?? '0').trim()) === 1) {
+                    set.add(skillName);
+                }
+            });
+        }
+        return map;
+    }
+
+    async function loadWeaponSkillsCsv(forceReload = false) {
+        const meta = externalDataMeta.weaponSkills;
+        if (!forceReload && meta.initialized) return false;
+
+        const res = await fetchCsvText(DATA_CSV_URLS.weaponSkills);
+        if (!res.ok) {
+            meta.source = 'builtin';
+            meta.count = 0;
+            meta.error = res.reason || '로드 실패';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
+
+        const parsed = parseWeaponSkillsCsvText(res.text);
+        WEAPON_SKILL_MAP = parsed;
+        meta.source = 'csv';
+        meta.count = Object.values(parsed).reduce((sum, set) => sum + set.size, 0);
+        meta.error = '';
+        meta.initialized = true;
         updateDataSourceStatusUI();
         return true;
     }
@@ -3483,12 +3489,12 @@ async function loadWeaponSkillsCsv(forceReload = false) {
         updateDataSourceStatusUI();
         try {
             const [sharpUpdated, skillUpdated, monsterUpdated, weaponSkillsUpdated] = await Promise.all([
-  loadSharpnessData(true),
-  loadSkillsData(true),
-  loadMonsterData(true),
-  loadWeaponSkillsCsv(true)
-]);
-            if (skillUpdated || weaponSkillsUpdated)
+                loadSharpnessData(true),
+                loadSkillsData(true),
+                loadMonsterData(true),
+                loadWeaponSkillsCsv(true)
+            ]);
+            if (skillUpdated || weaponSkillsUpdated) {
                 renderAllSectors();
                 refreshWeaponSpecificUI();
             }
@@ -3497,11 +3503,11 @@ async function loadWeaponSkillsCsv(forceReload = false) {
             }
             if (isManual) {
                 const loaded = [
-          externalDataMeta.sharpness.source === 'csv' ? '예리도' : null,
-          externalDataMeta.skills.source === 'csv' ? '스킬' : null,
-          (externalDataMeta.monsters.source === 'csv' || externalDataMeta.monsters.source === 'loader') ? '육질' : null,
-          externalDataMeta.weaponSkills.source === 'csv' ? '무기스킬' : null
-        ].filter(Boolean);
+                    externalDataMeta.sharpness.source === 'csv' ? '예리도' : null,
+                    externalDataMeta.skills.source === 'csv' ? '스킬' : null,
+                    (externalDataMeta.monsters.source === 'csv' || externalDataMeta.monsters.source === 'loader') ? '육질' : null,
+                    externalDataMeta.weaponSkills.source === 'csv' ? '무기스킬' : null
+                ].filter(Boolean);
                 showToast(loaded.length > 0 ? `외부 CSV 동기화 완료 (${loaded.join(', ')})` : '로컬 환경이거나 CSV를 찾지 못해 내장 데이터를 유지합니다.');
             }
         } finally {
@@ -5093,5 +5099,5 @@ async function loadWeaponSkillsCsv(forceReload = false) {
         applySettingPresetById, deleteSettingPreset,
         updateArtianPreview, resetArtianConfig, applyArtianToCalculator, saveArtianAsWeaponPreset
     });
-})();
+})()
 </script>
