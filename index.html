@@ -1221,62 +1221,8 @@
         return 'slash';
     }
 
-    // 무기 강화(자체 버프) 데이터
-    DB.weaponBuffs.weapons = {
-        LS: {
-            label: '연기게이지',
-            defaultVal: '0',
-            options: [
-                { value: '0', label: '미발동', rawMult: 1, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: 'white', label: '하양', rawMult: 1.025, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: 'yellow', label: '노랑', rawMult: 1.05, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: 'red', label: '빨강', rawMult: 1.10, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 }
-            ]
-        },
-        DB: {
-            label: '귀인회피',
-            defaultVal: '0',
-            options: [
-                { value: '0', label: '미발동', rawMult: 1, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: '1', label: '발동', rawMult: 1.15, physDmgMult: 1, elemMult: 1, elemDmgMult: 1.30 }
-            ]
-        },
-        HH: {
-            label: '자기 강화',
-            defaultVal: '0',
-            options: [
-                { value: '0', label: '미발동', rawMult: 1, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: '1', label: '발동', rawMult: 1.20, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 }
-            ]
-        },
-        SA: {
-            label: '도끼 강화 / 병',
-            defaultVal: '0',
-            options: [
-                { value: '0', label: '미발동', rawMult: 1, rawFlat: 0, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: 'axe', label: '도끼: 도끼 강화', rawMult: 1, rawFlat: 10, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: 'power', label: '검: 강격병', rawMult: 1.17, rawFlat: 0, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: 'elem', label: '검: 강속성병', rawMult: 1, rawFlat: 0, physDmgMult: 1, elemMult: 1.45, elemDmgMult: 1 }
-            ]
-        },
-        CB: {
-            label: '방패: 속성 강화',
-            defaultVal: '0',
-            options: [
-                { value: '0', label: '미발동', rawMult: 1, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: '1', label: '발동', rawMult: 1, physDmgMult: 1.10, elemMult: 1, elemDmgMult: 1 }
-            ]
-        },
-        IG: {
-            label: '진액',
-            defaultVal: '0',
-            options: [
-                { value: '0', label: '미발동', rawMult: 1, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: 'rw', label: '빨강+하양 진액', rawMult: 1.10, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 },
-                { value: 'triple', label: '삼색 진액', rawMult: 1.15, physDmgMult: 1, elemMult: 1, elemDmgMult: 1 }
-            ]
-        }
-    };
+    // 무기 강화(자체 버프) 데이터는 외부 ./data/weapon_mechanics.csv에서 로드
+    DB.weaponBuffs.weapons = {};
 
     const BOWGUN_AMMO_TABLES = {
         hbg: {
@@ -1987,7 +1933,8 @@
         const targets = [
             { key: 'skills', label: '스킬', url: DATA_CSV_URLS.skills, unit: '개' },
             { key: 'monsters', label: '육질', url: DATA_CSV_URLS.monsters, unit: '종' },
-            { key: 'weaponSkills', label: '무기스킬', url: DATA_CSV_URLS.weaponSkills, unit: '건' }
+            { key: 'weaponSkills', label: '무기스킬', url: DATA_CSV_URLS.weaponSkills, unit: '건' },
+            { key: 'weaponMechanics', label: '무기강화', url: DATA_CSV_URLS.weaponMechanics, unit: '종' }
         ];
         const loadedCount = targets.filter(t => externalDataMeta[t.key]?.source === 'csv' || externalDataMeta[t.key]?.source === 'loader').length;
         const summaryLines = targets.map(t => {
@@ -2945,28 +2892,102 @@
         return true;
     }
 
+    // ------------------------------------------------------------------
+    // [3-B] 무기 고유 메커니즘/강화 CSV (./data/weapon_mechanics.csv) 파싱 및 로드
+    // ------------------------------------------------------------------
+    function parseWeaponMechanicsCsvText(csvText) {
+        const lines = splitCsvLines(csvText);
+        if (lines.length === 0) return {};
+
+        const firstCols = parseCsvLine(lines[0]);
+        const headerAlias = {
+            weapon: ['weapon', 'wtype', '무기', '무기종류'],
+            label: ['label', 'name', 'group', '항목', '이름', '강화명'],
+            value: ['value', 'cond', 'key', 'code', '조건', '조건코드', '키'],
+            optLabel: ['optlabel', 'condname', 'option', '옵션', '조건명', '라벨'],
+            rawMult: ['atkmult', 'rawmult', '공격력배율'],
+            rawFlat: ['atkadd', 'rawflat', '공격력고정', '공격력덧셈'],
+            elemMult: ['elemmult', '속성배율', '속성치배율'],
+            elemDmgMult: ['elemdam', 'elemdmgmult', '속성대미지배율'],
+            physDmgMult: ['phydam', 'physdam', 'physdmgmult', '물리대미지배율']
+        };
+        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
+        if (!hasHeader || colIdx.weapon === undefined || colIdx.value === undefined) return {};
+
+        const result = {};
+        for (let r = 1; r < lines.length; r++) {
+            const cols = parseCsvLine(lines[r]);
+            const wCode = normalizeWeaponCode(cols[colIdx.weapon]);
+            const value = String(cols[colIdx.value] || '').trim();
+            if (!wCode || !value) continue;
+
+            const groupLabel = colIdx.label !== undefined ? String(cols[colIdx.label] || '').trim() : '무기 강화';
+            const optLabel = colIdx.optLabel !== undefined ? String(cols[colIdx.optLabel] || '').trim() : value;
+
+            if (!result[wCode]) {
+                result[wCode] = { label: groupLabel || '무기 강화', defaultVal: value, options: [] };
+            }
+            result[wCode].options.push({
+                value,
+                label: optLabel || value,
+                rawMult: colIdx.rawMult !== undefined ? (parseCsvNumber(cols[colIdx.rawMult], 1) ?? 1) : 1,
+                rawFlat: colIdx.rawFlat !== undefined ? (parseCsvNumber(cols[colIdx.rawFlat], 0) ?? 0) : 0,
+                elemMult: colIdx.elemMult !== undefined ? (parseCsvNumber(cols[colIdx.elemMult], 1) ?? 1) : 1,
+                elemDmgMult: colIdx.elemDmgMult !== undefined ? (parseCsvNumber(cols[colIdx.elemDmgMult], 1) ?? 1) : 1,
+                physDmgMult: colIdx.physDmgMult !== undefined ? (parseCsvNumber(cols[colIdx.physDmgMult], 1) ?? 1) : 1
+            });
+        }
+        return result;
+    }
+
+    async function loadWeaponMechanicsCsv(forceReload = false) {
+        const meta = externalDataMeta.weaponMechanics;
+        if (!forceReload && meta.initialized) return false;
+
+        const res = await fetchCsvText(DATA_CSV_URLS.weaponMechanics);
+        if (!res.ok) {
+            meta.source = 'empty';
+            meta.count = 0;
+            meta.error = res.reason || '로드 실패';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
+
+        const parsed = parseWeaponMechanicsCsvText(res.text);
+        DB.weaponBuffs.weapons = parsed;
+        meta.source = 'csv';
+        meta.count = Object.keys(parsed).length;
+        meta.error = '';
+        meta.initialized = true;
+        updateDataSourceStatusUI();
+        return true;
+    }
+
     // 모든 외부 CSV를 병렬 로드하고 UI를 1회 일괄 갱신
     async function reloadAllExternalData(isManual = false) {
         externalDataMeta.loading = true;
         updateDataSourceStatusUI();
         try {
-            const [skillUpdated, monsterUpdated, weaponSkillsUpdated] = await Promise.all([
+            const [skillUpdated, monsterUpdated, weaponSkillsUpdated, weaponMechanicsUpdated] = await Promise.all([
                 loadSkillsData(true),
                 loadMonsterData(true),
-                loadWeaponSkillsCsv(true)
+                loadWeaponSkillsCsv(true),
+                loadWeaponMechanicsCsv(true)
             ]);
-            if (skillUpdated || weaponSkillsUpdated) {
+            if (skillUpdated || weaponSkillsUpdated || weaponMechanicsUpdated) {
                 renderAllSectors();
                 refreshWeaponSpecificUI();
             }
-            if (skillUpdated || monsterUpdated || weaponSkillsUpdated) {
+            if (skillUpdated || monsterUpdated || weaponSkillsUpdated || weaponMechanicsUpdated) {
                 calculateDamage();
             }
             if (isManual) {
                 const loaded = [
                     externalDataMeta.skills.source === 'csv' ? '스킬' : null,
                     (externalDataMeta.monsters.source === 'csv' || externalDataMeta.monsters.source === 'loader') ? '육질' : null,
-                    externalDataMeta.weaponSkills.source === 'csv' ? '무기스킬' : null
+                    externalDataMeta.weaponSkills.source === 'csv' ? '무기스킬' : null,
+                    externalDataMeta.weaponMechanics.source === 'csv' ? '무기강화' : null
                 ].filter(Boolean);
                 showToast(loaded.length > 0 ? `외부 CSV 동기화 완료 (${loaded.join(', ')})` : '로컬 환경이거나 CSV를 찾지 못해 내장 데이터를 유지합니다.');
             }
