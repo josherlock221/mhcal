@@ -1642,9 +1642,20 @@
     }
 
     function isSkillAvailableForWeapon(item, wType) {
-        if (!item || !item.weapons) return true;
-        return item.weapons.includes(wType);
+  const allowedSet = WEAPON_SKILL_MAP?.[wType];
+  if (externalDataMeta?.weaponSkills?.source === 'csv' && allowedSet && allowedSet.size > 0) {
+    const key = item?.name || item?.id || '';
+    if (allowedSet.has(key) || (item?.id && allowedSet.has(item.id))) {
+      return true;
     }
+    if (Array.isArray(item?.weapons)) {
+      return item.weapons.includes(wType);
+    }
+    return false;
+  }
+  if (!item || !item.weapons) return true;
+  return item.weapons.includes(wType);
+}
 
     // 비주류 설정 숨기기 토글 시 숨길 스킬 ID 목록
     const NON_META_SKILL_IDS = new Set([
@@ -2256,12 +2267,13 @@
 
     // 저장소 구조(./data/*.csv)와 일치하는 외부 데이터 경로 정의
     const DATA_DIR = './data';
-    const DATA_DIR_CANDIDATES = ['./data', './mhws_calc/data', '../data'];
+    const DATA_DIR_CANDIDATES = ['./data'];
     const DATA_CSV_URLS = {
         monsters: `${DATA_DIR}/monsters.csv`,
         sharpness: `${DATA_DIR}/sharpness.csv`,
         skills: `${DATA_DIR}/skills.csv`,
         weaponMechanics: `${DATA_DIR}/weapon_mechanics.csv`
+        weaponSkills: `${DATA_DIR}/weapon_skills.csv`,
     };
     const MONSTER_CSV_URL = DATA_CSV_URLS.monsters;
 
@@ -2274,6 +2286,7 @@
         skills: { source: 'builtin', count: DEFAULT_GAME_DB.skills.length, error: '', initialized: false },
         monsters: { source: 'empty', count: 0, error: '', initialized: false },
         weaponMechanics: { source: 'reserved', count: 0, error: '', initialized: false }
+        weaponSkills: { source: 'empty', count: 0, error: '', initialized: false }
     };
     const monsterDataMeta = externalDataMeta.monsters;
 
@@ -2288,6 +2301,45 @@
         if (src === 'empty') return '미로드';
         return '내장';
     }
+function parseWeaponSkillsCsvText(csvText) {
+  const rows = parseCsvRows(csvText);
+  if (!rows.length) return {};
+
+  const header = rows[0].map(h => String(h || '').trim());
+  const map = {};
+
+  if (header.includes('weapon') && header.includes('skill') && header.includes('enabled')) {
+    const wIdx = header.indexOf('weapon');
+    const sIdx = header.indexOf('skill');
+    const eIdx = header.indexOf('enabled');
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const weapon = String(r[wIdx] || '').trim();
+      const skill = String(r[sIdx] || '').trim();
+      const enabled = Number(String(r[eIdx] || '0').trim()) === 1;
+      if (!weapon || !skill) continue;
+      if (!map[weapon]) map[weapon] = new Set();
+      if (enabled) map[weapon].add(skill);
+    }
+    return map;
+  }
+
+  const weapons = header.slice(1);
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const skill = String(r[0] || '').trim();
+    if (!skill) continue;
+    weapons.forEach((weapon, j) => {
+      if (!weapon) return;
+      if (!map[weapon]) map[weapon] = new Set();
+      if (Number(String(r[j + 1] || '0').trim()) === 1) {
+        map[weapon].add(skill);
+      }
+    });
+  }
+  return map;
+}
 
     // HTTP/HTTPS 환경에서 CSV 파일을 UTF-8/EUC-KR 자동 감지해 읽어오는 공통 로더 (배포 경로 폴백 지원)
     async function fetchCsvText(url) {
@@ -3272,6 +3324,31 @@
         updateDataSourceStatusUI();
         return true;
     }
+let WEAPON_SKILL_MAP = {};
+
+async function loadWeaponSkillsCsv(forceReload = false) {
+  const meta = externalDataMeta.weaponSkills;
+  if (!forceReload && meta.initialized) return false;
+
+  const res = await fetchCsvText(DATA_CSV_URLS.weaponSkills);
+  if (!res.ok) {
+    meta.source = 'builtin';
+    meta.count = 0;
+    meta.error = res.reason || '로드 실패';
+    meta.initialized = true;
+    if (typeof updateDataSourceStatusUI === 'function') updateDataSourceStatusUI();
+    return false;
+  }
+
+  const parsed = parseWeaponSkillsCsvText(res.text);
+  WEAPON_SKILL_MAP = parsed;
+  meta.source = 'csv';
+  meta.count = Object.values(parsed).reduce((sum, set) => sum + set.size, 0);
+  meta.error = '';
+  meta.initialized = true;
+  if (typeof updateDataSourceStatusUI === 'function') updateDataSourceStatusUI();
+  return true;
+}
 
     // ------------------------------------------------------------------
     // [1] 예리도 CSV (./data/sharpness.csv) 파싱 및 동기화
@@ -3405,24 +3482,26 @@
         externalDataMeta.loading = true;
         updateDataSourceStatusUI();
         try {
-            const [sharpUpdated, skillUpdated, monsterUpdated] = await Promise.all([
-                loadSharpnessData(true),
-                loadSkillsData(true),
-                loadMonsterData(true)
-            ]);
-            if (skillUpdated) {
+            const [sharpUpdated, skillUpdated, monsterUpdated, weaponSkillsUpdated] = await Promise.all([
+  loadSharpnessData(true),
+  loadSkillsData(true),
+  loadMonsterData(true),
+  loadWeaponSkillsCsv(true)
+]);
+            if (skillUpdated || weaponSkillsUpdated)
                 renderAllSectors();
                 refreshWeaponSpecificUI();
             }
-            if (sharpUpdated || skillUpdated || monsterUpdated) {
+            if (sharpUpdated || skillUpdated || monsterUpdated || weaponSkillsUpdated) {
                 calculateDamage();
             }
             if (isManual) {
                 const loaded = [
-                    externalDataMeta.sharpness.source === 'csv' ? '예리도' : null,
-                    externalDataMeta.skills.source === 'csv' ? '스킬' : null,
-                    (externalDataMeta.monsters.source === 'csv' || externalDataMeta.monsters.source === 'loader') ? '육질' : null
-                ].filter(Boolean);
+          externalDataMeta.sharpness.source === 'csv' ? '예리도' : null,
+          externalDataMeta.skills.source === 'csv' ? '스킬' : null,
+          (externalDataMeta.monsters.source === 'csv' || externalDataMeta.monsters.source === 'loader') ? '육질' : null,
+          externalDataMeta.weaponSkills.source === 'csv' ? '무기스킬' : null
+        ].filter(Boolean);
                 showToast(loaded.length > 0 ? `외부 CSV 동기화 완료 (${loaded.join(', ')})` : '로컬 환경이거나 CSV를 찾지 못해 내장 데이터를 유지합니다.');
             }
         } finally {
