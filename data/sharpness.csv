@@ -1,9 +1,0 @@
-﻿id,name,phy_dam,elem_dam
-red,빨강,0.5,0.25
-orange,주황,0.75,0.5
-yellow,노랑,1,0.75
-green,초록,1.05,1
-blue,파랑,1.2,1.0625
-white,하양,1.32,1.15
-purple,보라,1.39,1.25
-bladescale_honing,칼날비늘 연마,1.4,1
