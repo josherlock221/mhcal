@@ -3517,6 +3517,7 @@
 
         const firstCols = parseCsvLine(lines[0]);
         const headerAlias = {
+            id: ['id', 'monsterid', 'code'],
             monster: ['monster', '몬스터', 'name', '몬스터명'],
             enrage: ['enrage', 'enragemult', '분노보정', '분노'],
             part: ['part', '부위', 'partname', '부위명'],
@@ -3553,11 +3554,14 @@
         const isPivotSchema = hasHeader && partCols.length > 0 && pivotIdx.name !== -1 && pivotIdx.slash !== -1;
 
         if (isPivotSchema) {
+            const stateIdx = findHeaderIdx(['state', '상태', 'condition', 'subpart', '부위상태', 'mode', '패턴']);
+            const idIdx = findHeaderIdx(['id', 'monsterid', 'code']);
             const monsterMap = new Map();
             for (let r = startIdx; r < lines.length; r++) {
                 const cols = parseCsvLine(lines[r]);
                 const monsterName = String(cols[pivotIdx.name] || '').trim();
                 if (!monsterName) continue;
+                const rowId = idIdx !== -1 ? String(cols[idIdx] || '').trim() : '';
 
                 const readPivotHz = (idx) => {
                     if (idx === -1) return 0;
@@ -3580,16 +3584,26 @@
                     monsterMap.set(monsterName, { name: monsterName, enrageMult: 1.00, parts: {} });
                 }
                 const entry = monsterMap.get(monsterName);
+                const stateName = (stateIdx !== -1 ? String(cols[stateIdx] || '').trim() : '') || '기본';
                 const partNames = Array.from(new Set(
                     partCols
                         .map(pIdx => String(cols[pIdx] || '').trim())
                         .filter(Boolean)
                 ));
-                const targets = partNames.length > 0 ? partNames : ['기본'];
-                targets.forEach(partName => {
-                    if (!entry.parts[partName]) entry.parts[partName] = {};
-                    entry.parts[partName]['기본'] = { ...hz };
-                });
+
+                if (partNames.length > 0) {
+                    partNames.forEach(partName => {
+                        if (!entry.parts[partName]) entry.parts[partName] = {};
+                        const resolvedState = entry.parts[partName][stateName] && rowId
+                            ? `${stateName} (${rowId})`
+                            : stateName;
+                        entry.parts[partName][resolvedState] = { ...hz };
+                    });
+                } else {
+                    const fallbackPart = rowId || '기본';
+                    if (!entry.parts[fallbackPart]) entry.parts[fallbackPart] = {};
+                    entry.parts[fallbackPart][stateName] = { ...hz };
+                }
             }
             const pivotResult = Array.from(monsterMap.values());
             if (pivotResult.length > 0) return pivotResult;
