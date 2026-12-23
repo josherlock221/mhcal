@@ -1,28 +1,28 @@
-const MONSTER_DATA_VERSION = '20261223-1'; // CSV 수정 후 올리면 캐시 즉시 갱신
+const MONSTER_DATA_VERSION = '20261223-2'; // CSV 수정 후 올리면 캐시 즉시 갱신
 const MONSTER_CSV_URL = `./data/monsters.csv?v=${MONSTER_DATA_VERSION}`;
 
-// 실제 index.html의 요소 ID에 맞게 수정하세요
+// 실제 HTML 요소 ID에 맞춘 매핑
 const MONSTER_DOM = {
-  monsterSelect: 'monster-select',
-  partSelect: 'part-select',
-  stateSelect: 'monster-state-select',
-  physInput: 'phys-hitzone',
-  elemInput: 'elem-hitzone',
-  statusText: 'monster-status', // 선택 사항
+  monsterSelect: 'monsterSelect',
+  partSelect: 'monsterPartSelect',
+  stateSelect: 'monsterSubPartSelect',
+  physInput: 'physHitzone',
+  elemInput: 'elemHitzone',
+  statusText: 'monsterDataStatus',
 };
 
-// 한글 CSV 원본 헤더 그대로 사용
+// monsters.csv 12개 컬럼 헤더
 const REQUIRED_COLUMNS = [
-  '몬스터', '부위', '세분',
-  '참격', '타격', '탄환',
-  '불', '물', '번개', '얼음', '용',
+  'id', 'name', 'part1', 'part2',
+  'slash', 'blunt', 'shot',
+  'fire', 'water', 'thunder', 'ice', 'dragon',
 ];
 
 // 기존 계산기가 영문/한글 어느 쪽 키를 넘겨도 동작하도록 매핑
 const ATTACK_TYPE_MAP = {
   slash: 'slash', '참격': 'slash',
   blunt: 'blunt', '타격': 'blunt',
-  ammo: 'ammo', '탄환': 'ammo',
+  shot: 'shot', ammo: 'shot', '탄환': 'shot', '탄': 'shot',
 };
 
 const ELEMENT_TYPE_MAP = {
@@ -36,13 +36,14 @@ const ELEMENT_TYPE_MAP = {
 
 // 기존 DB / STATE 구조에 연결
 window.DB = window.DB || {};
-DB.monsters = { list: [], byName: {} };
+DB.monsters = { list: [], byId: {}, byName: {} };
 
 window.STATE = window.STATE || {};
 STATE.context = Object.assign({
+  monsterId: '',
   monsterName: '',
   partName: '',
-  monsterState: '기본',
+  monsterState: '',
   useManualHitzone: false,
 }, STATE.context);
 
@@ -121,7 +122,7 @@ function parseNumberCell(raw, label, fallback = 0) {
   return num;
 }
 
-/** 평면 한글 CSV를 DB.monsters 계층 구조로 적재 (CSV 등장 순서 보존) */
+/** 12컬럼 영문 CSV를 DB.monsters 계층 구조로 적재 (CSV 줄 순서 그대로 보존) */
 function buildMonsterDB(headers, records) {
   const missing = REQUIRED_COLUMNS.filter((col) => !headers.includes(col));
   if (missing.length > 0) {
@@ -129,32 +130,36 @@ function buildMonsterDB(headers, records) {
   }
 
   const list = [];
+  const byId = {};
   const byName = {};
   const seenKeys = new Set();
 
   for (const r of records) {
-    const mName = r['몬스터'];
-    const pName = r['부위'];
-    const sName = r['세분'];
+    const id = r['id'];
+    const mName = r['name'];
+    const pName = r['part1'];
+    const sName = r['part2'];
 
-    if (!mName || !pName || !sName) {
+    if (!id || !mName || !pName || !sName) {
       console.warn(`[monsters.csv:${r.__line}] 필수 키 누락으로 건너뜀`, r);
       continue;
     }
 
-    const dupKey = `${mName}::${pName}::${sName}`;
+    const dupKey = `${id}::${pName}::${sName}`;
     if (seenKeys.has(dupKey)) {
       console.warn(`[monsters.csv:${r.__line}] 중복 키(${dupKey}) -> 나중 행으로 덮어씀`);
     }
     seenKeys.add(dupKey);
 
-    let monster = byName[mName];
+    let monster = byId[id];
     if (!monster) {
       monster = {
+        id,
         name: mName,
         parts: [],
         partsByName: {},
       };
+      byId[id] = monster;
       byName[mName] = monster;
       list.push(monster);
     }
@@ -174,23 +179,23 @@ function buildMonsterDB(headers, records) {
       part.stateOrder.push(sName);
     }
 
-    const loc = `${r.__line}행 ${mName}/${pName}/${sName}`;
+    const loc = `${r.__line}행 ${id}/${pName}/${sName}`;
     part.states[sName] = {
-      slash: parseNumberCell(r['참격'], `${loc}.참격`),
-      blunt: parseNumberCell(r['타격'], `${loc}.타격`),
-      ammo: parseNumberCell(r['탄환'], `${loc}.탄환`),
-      fire: parseNumberCell(r['불'], `${loc}.불`),
-      water: parseNumberCell(r['물'], `${loc}.물`),
-      thunder: parseNumberCell(r['번개'], `${loc}.번개`),
-      ice: parseNumberCell(r['얼음'], `${loc}.얼음`),
-      dragon: parseNumberCell(r['용'], `${loc}.용`),
+      slash: parseNumberCell(r['slash'], `${loc}.slash`),
+      blunt: parseNumberCell(r['blunt'], `${loc}.blunt`),
+      shot: parseNumberCell(r['shot'], `${loc}.shot`),
+      fire: parseNumberCell(r['fire'], `${loc}.fire`),
+      water: parseNumberCell(r['water'], `${loc}.water`),
+      thunder: parseNumberCell(r['thunder'], `${loc}.thunder`),
+      ice: parseNumberCell(r['ice'], `${loc}.ice`),
+      dragon: parseNumberCell(r['dragon'], `${loc}.dragon`),
     };
   }
 
-  return { list, byName };
+  return { list, byId, byName };
 }
 
-/** 부위 변경 시 세분 폴백 우선순위: 유지 -> '기본' -> CSV 첫 번째 세분(단단함/달궈짐 등) */
+/** 부위 변경 시 세분 폴백: 현재 상태 유지 -> '기본' -> CSV 첫 번째 행 상태 */
 function pickValidState(part, preferredState) {
   if (!part || !part.stateOrder.length) return '';
   if (preferredState && part.states[preferredState]) return preferredState;
@@ -198,20 +203,16 @@ function pickValidState(part, preferredState) {
   return part.stateOrder[0];
 }
 
-/**
- * STATE.context 기준 육질 조회
- * ctx.attackType: 'slash'|'blunt'|'ammo' 또는 '참격'|'타격'|'탄환'
- * ctx.elementType: 'fire'|'water'|'thunder'|'ice'|'dragon'|'none' 또는 한글명
- */
+/** STATE.context 기준 육질 조회 (상처/약점 자동 매핑 없음) */
 function resolveMonsterHitzoneModifier(state, ctx = {}) {
-  const { monsterName, partName, monsterState, useManualHitzone } = state.context;
-  if (useManualHitzone || !monsterName) return null;
+  const { monsterId, monsterName, partName, monsterState, useManualHitzone } = state.context;
+  if (useManualHitzone || (!monsterId && !monsterName)) return null;
 
-  const monster = DB.monsters.byName[monsterName];
+  const monster = DB.monsters.byId[monsterId] || DB.monsters.byName[monsterName];
   const part = monster?.partsByName[partName];
   if (!part) return null;
 
-  const requestedState = monsterState || '기본';
+  const requestedState = monsterState || '';
   const resolvedState = pickValidState(part, requestedState);
   const hz = part.states[resolvedState];
   if (!hz) return null;
@@ -228,21 +229,17 @@ function resolveMonsterHitzoneModifier(state, ctx = {}) {
     elemHitzone,
     physMult: physHitzone / 100,
     elemMult: elemHitzone / 100,
-    isWound: resolvedState.includes('상처'),
-    isWeakSpot: resolvedState.includes('약점'),
     raw: hz,
     meta: {
+      monsterId: monster.id,
       monsterName: monster.name,
       partName: part.name,
       requestedState,
       resolvedState,
-      isFallback: requestedState !== resolvedState,
+      isFallback: Boolean(requestedState) && requestedState !== resolvedState,
     },
   };
 }
-
-// 기존 resolveModifier 디스패처 내부 switch/case에 아래 분기를 추가하세요:
-// case 'hitzone': return resolveMonsterHitzoneModifier(state, ctx);
 
 function populateSelect(el, items, preferredValue) {
   if (!el) return '';
@@ -263,17 +260,18 @@ function setMonsterStatus(msg) {
   if (el) el.textContent = msg;
 }
 
-function syncMonsterUI(onCalculate) {
+function syncMonsterUI(shouldCalculate = true) {
   const partEl = document.getElementById(MONSTER_DOM.partSelect);
   const stateEl = document.getElementById(MONSTER_DOM.stateSelect);
   const physEl = document.getElementById(MONSTER_DOM.physInput);
   const elemEl = document.getElementById(MONSTER_DOM.elemInput);
 
-  const monster = DB.monsters.byName[STATE.context.monsterName];
+  const monster = DB.monsters.byId[STATE.context.monsterId];
   if (!monster) {
     populateSelect(partEl, [{ value: '', label: '수동 입력' }], '');
     populateSelect(stateEl, [{ value: '', label: '-' }], '');
     setMonsterStatus('직접 입력 모드');
+    if (shouldCalculate && typeof calculateDamage === 'function') calculateDamage();
     return;
   }
 
@@ -302,22 +300,51 @@ function syncMonsterUI(onCalculate) {
   if (mod) {
     if (physEl) physEl.value = mod.physHitzone;
     if (elemEl) elemEl.value = mod.elemHitzone;
-
-    const tags = [];
-    if (mod.isWound) tags.push('상처 판정');
-    if (mod.isWeakSpot) tags.push('약점 판정');
-    setMonsterStatus(tags.join(' · '));
+    setMonsterStatus(`${partName} · ${resolvedState}`);
   }
 
-  if (typeof onCalculate === 'function') onCalculate();
+  if (shouldCalculate && typeof calculateDamage === 'function') calculateDamage();
 }
+
+// HTML 인라인 이벤트 핸들러 (onchange / oninput)
+window.onMonsterSelectChange = function (shouldCalculate = true) {
+  const monsterEl = document.getElementById(MONSTER_DOM.monsterSelect);
+  const id = monsterEl ? monsterEl.value : '';
+  const monster = DB.monsters.byId[id];
+
+  STATE.context.monsterId = id;
+  STATE.context.monsterName = monster ? monster.name : '';
+  STATE.context.partName = '';
+  STATE.context.monsterState = '';
+  STATE.context.useManualHitzone = !id;
+
+  syncMonsterUI(shouldCalculate);
+};
+
+window.onMonsterPartSelectChange = function (shouldCalculate = true) {
+  const partEl = document.getElementById(MONSTER_DOM.partSelect);
+  STATE.context.partName = partEl ? partEl.value : '';
+  STATE.context.useManualHitzone = false;
+
+  syncMonsterUI(shouldCalculate);
+};
+
+window.applyMonsterPartHitzone = function (shouldCalculate = true) {
+  const stateEl = document.getElementById(MONSTER_DOM.stateSelect);
+  STATE.context.monsterState = stateEl ? stateEl.value : '';
+  STATE.context.useManualHitzone = false;
+
+  syncMonsterUI(shouldCalculate);
+};
+
+window.onManualHitzoneInput = function () {
+  STATE.context.useManualHitzone = true;
+  setMonsterStatus('수동 수정됨');
+  if (typeof calculateDamage === 'function') calculateDamage();
+};
 
 async function initMonsterData(onCalculate) {
   const monsterEl = document.getElementById(MONSTER_DOM.monsterSelect);
-  const partEl = document.getElementById(MONSTER_DOM.partSelect);
-  const stateEl = document.getElementById(MONSTER_DOM.stateSelect);
-  const physEl = document.getElementById(MONSTER_DOM.physInput);
-  const elemEl = document.getElementById(MONSTER_DOM.elemInput);
 
   try {
     const res = await fetch(MONSTER_CSV_URL, { cache: 'no-cache' });
@@ -328,18 +355,15 @@ async function initMonsterData(onCalculate) {
     DB.monsters = buildMonsterDB(headers, records);
 
     if (monsterEl) {
-      STATE.context.monsterName = populateSelect(
+      // CSV 줄 순서 그대로 노출 (맨 위 기본값은 CSV 첫 행인 cat_demo)
+      const selectedId = populateSelect(
         monsterEl,
-        [
-          { value: '', label: '직접 입력' },
-          ...DB.monsters.list.map((m) => ({ value: m.name, label: m.name })),
-        ],
-        STATE.context.monsterName
+        DB.monsters.list.map((m) => ({ value: m.id, label: m.name })),
+        STATE.context.monsterId
       );
-      if (!STATE.context.monsterName) {
-        STATE.context.partName = '';
-        STATE.context.useManualHitzone = true;
-      }
+      STATE.context.monsterId = selectedId;
+      STATE.context.monsterName = DB.monsters.byId[selectedId]?.name || '';
+      STATE.context.useManualHitzone = !selectedId;
     }
   } catch (err) {
     console.error('[monsters.csv] 로딩 실패:', err);
@@ -347,33 +371,8 @@ async function initMonsterData(onCalculate) {
     return;
   }
 
-  monsterEl?.addEventListener('change', (e) => {
-    STATE.context.monsterName = e.target.value;
-    STATE.context.partName = '';
-    STATE.context.useManualHitzone = !e.target.value;
-    syncMonsterUI(onCalculate);
-  });
-
-  partEl?.addEventListener('change', (e) => {
-    STATE.context.partName = e.target.value;
-    STATE.context.useManualHitzone = false;
-    syncMonsterUI(onCalculate);
-  });
-
-  stateEl?.addEventListener('change', (e) => {
-    STATE.context.monsterState = e.target.value;
-    STATE.context.useManualHitzone = false;
-    syncMonsterUI(onCalculate);
-  });
-
-  const markManual = () => {
-    STATE.context.useManualHitzone = true;
-    setMonsterStatus('수동 수정됨');
-  };
-  physEl?.addEventListener('input', markManual);
-  elemEl?.addEventListener('input', markManual);
-
-  syncMonsterUI(onCalculate);
+  syncMonsterUI(false);
+  if (typeof onCalculate === 'function') onCalculate();
 }
 
 // 앱 초기화 시점에 호출: initMonsterData(calculateDamage);
