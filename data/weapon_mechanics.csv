@@ -1,0 +1,28 @@
+﻿sector,id,name,cond,cond_name,sub_cond,sub_cond_name,weapons,atk_mult,atk_add,elem_mult,elem_add,affinity_pct,phy_dam,elem_dam,elem_add_req,sharpness_req,ammo_req,exclude_id,crit_only,input_rule,note
+weapon,spirit_gauge,연기게이지,off,미발동,,,ls,1,0,1,0,0,1,1,,,,,0,,
+weapon,spirit_gauge,연기게이지,white,하양,,,ls,1.025,0,1,0,0,1,1,,,,,0,,
+weapon,spirit_gauge,연기게이지,yellow,노랑,,,ls,1.05,0,1,0,0,1,1,,,,,0,,
+weapon,spirit_gauge,연기게이지,red,빨강,,,ls,1.1,0,1,0,0,1,1,,,,,0,,
+weapon,demon_dodge,귀인회피,off,미발동,,,db,1,0,1,0,0,1,1,,,,,0,,
+weapon,demon_dodge,귀인회피,on,발동,,,db,1.15,0,1,0,0,1,1.3,,,,,0,,
+weapon,self_improvement,자기 강화,off,미발동,,,hh,1,0,1,0,0,1,1,,,,,0,,
+weapon,self_improvement,자기 강화,on,발동,,,hh,1.2,0,1,0,0,1,1,,,,,0,,
+weapon,shelling_type,포격 타입,normal,일반형,,,gl,1,0,1,0,0,1,1,,,,,0,,
+weapon,shelling_type,포격 타입,wide,확산형,,,gl,1,0,1,0,0,1,1,,,,,0,,
+weapon,shelling_type,포격 타입,long,방사형,,,gl,1,0,1,0,0,1,1,,,,,0,,
+weapon,shelling_power,포격력,slightly_weak,조금 약함,,,gl,1,0,1,0,0,1,1,,,,,0,,
+weapon,shelling_power,포격력,normal,보통,,,gl,1,0,1,0,0,1,1,,,,,0,,
+weapon,shelling_power,포격력,slightly_strong,조금 강함,,,gl,1,0,1,0,0,1,1,,,,,0,,
+weapon,shelling_power,포격력,strong,강함,,,gl,1,0,1,0,0,1,1,,,,,0,,
+weapon,power_axe_phial,도끼 강화 / 병,off,미발동,,,sa,1,0,1,0,0,1,1,,,,,0,,
+weapon,power_axe_phial,도끼 강화 / 병,axe_power_axe,도끼: 도끼 강화,,,sa,1,10,1,0,0,1,1,,,,,0,,
+weapon,power_axe_phial,도끼 강화 / 병,sword_power_phial,검: 강격병,,,sa,1.17,0,1,0,0,1,1,,,,,0,,
+weapon,power_axe_phial,도끼 강화 / 병,sword_elem_phial,검: 강속성병,,,sa,1,0,1.45,0,0,1,1,,,,,0,,
+weapon,elemental_shield,방패: 속성 강화,off,미발동,,,cb,1,0,1,0,0,1,1,,,,,0,,
+weapon,elemental_shield,방패: 속성 강화,on,발동,,,cb,1,0,1,0,0,1.1,1,,,,,0,,
+weapon,kinsect_extract,진액,off,미발동,,,ig,1,0,1,0,0,1,1,,,,,0,,
+weapon,kinsect_extract,진액,red_white,빨강+하양 진액,,,ig,1.1,0,1,0,0,1,1,,,,,0,,
+weapon,kinsect_extract,진액,triple,삼색 진액,,,ig,1.15,0,1,0,0,1,1,,,,,0,,
+weapon,normal_mode_spec,통상 모드 특화형,0,0,,,hbg,1,0,1,0,0,1,1,,,normal|pierce|spread,,0,,헤비보우건 통상탄·관통탄·산탄 한정
+weapon,normal_mode_spec,통상 모드 특화형,1,1,,,hbg,1,0,1,0,0,1.1,1,,,normal|pierce|spread,,0,,헤비보우건 통상탄·관통탄·산탄 한정
+weapon,normal_mode_spec,통상 모드 특화형,2,2,,,hbg,1,0,1,0,0,1.2,1,,,normal|pierce|spread,,0,,헤비보우건 통상탄·관통탄·산탄 한정
