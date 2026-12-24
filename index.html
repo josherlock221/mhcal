@@ -2872,13 +2872,13 @@
 
         const firstCols = parseCsvLine(lines[0]);
         const headerAlias = {
-            weapon: ['weapon', 'wtype', '무기', '무기종류'],
-            label: ['label', 'name', 'group', '항목', '이름', '강화명'],
-            value: ['value', 'cond', 'key', 'code', '조건', '조건코드', '키'],
-            optLabel: ['optlabel', 'condname', 'option', '옵션', '조건명', '라벨'],
-            rawMult: ['atkmult', 'rawmult', '공격력배율'],
-            rawFlat: ['atkadd', 'rawflat', '공격력고정', '공격력덧셈'],
-            elemMult: ['elemmult', '속성배율', '속성치배율'],
+            weapon:      ['weapons', 'weapon', 'wtype', '무기', '무기종류'],
+            label:       ['name', 'label', 'group', '항목', '이름', '강화명'],
+            value:       ['cond', 'value', 'key', 'code', '조건', '조건코드', '키'],
+            optLabel:    ['condname', 'optlabel', 'option', '옵션', '조건명', '라벨'],
+            rawMult:     ['atkmult', 'rawmult', '공격력배율'],
+            rawFlat:     ['atkadd', 'rawflat', '공격력고정', '공격력덧셈'],
+            elemMult:    ['elemmult', '속성배율', '속성치배율'],
             elemDmgMult: ['elemdam', 'elemdmgmult', '속성대미지배율'],
             physDmgMult: ['phydam', 'physdam', 'physdmgmult', '물리대미지배율']
         };
