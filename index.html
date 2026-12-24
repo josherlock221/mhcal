@@ -3007,131 +3007,58 @@
 
         const firstCols = parseCsvLine(lines[0]);
         const headerAlias = {
-            monster: ['monster', '몬스터', 'name', '몬스터명'],
-            enrage: ['enrage', 'enragemult', '분노보정', '분노'],
-            part: ['part', '부위', 'partname', '부위명'],
-            state: ['state', '상태', 'condition', 'subpart', '부위상태'],
-            slash: ['slash', 'sever', 'cut', '참격', '절단'],
-            blunt: ['blunt', 'impact', '타격'],
-            shot: ['shot', 'ammo', '탄', '탄환', '탄육질'],
-            fire: ['fire', '불', '화'],
-            water: ['water', '물', '수'],
-            thunder: ['thunder', '번개', '뇌'],
-            ice: ['ice', '얼음', '빙'],
-            dragon: ['dragon', '용']
+            id:      ['id'],
+            name:    ['name'],
+            part:    ['part'],
+            state:   ['state'],
+            slash:   ['slash'],
+            blunt:   ['blunt'],
+            shot:    ['shot'],
+            fire:    ['fire'],
+            water:   ['water'],
+            thunder: ['thunder'],
+            ice:     ['ice'],
+            dragon:  ['dragon']
         };
         const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
-        const startIdx = hasHeader ? 1 : 0;
-
-        // 피벗형 CSV (id,name,part1,part2,...,slash,blunt,shot,fire,water,thunder,ice,dragon) 지원
-        const normalizedHeaders = firstCols.map(normalizeCsvHeader);
-        const partCols = normalizedHeaders
-            .map((h, idx) => (/^part\d+$/.test(h) ? idx : -1))
-            .filter(idx => idx !== -1);
-        const findHeaderIdx = (names) => normalizedHeaders.findIndex(h => names.includes(h));
-        const pivotIdx = {
-            name: findHeaderIdx(['name', 'monster', '몬스터', '몬스터명']),
-            slash: findHeaderIdx(['slash', 'sever', 'cut', '참격', '절단']),
-            blunt: findHeaderIdx(['blunt', 'impact', '타격']),
-            shot: findHeaderIdx(['shot', 'ammo', '탄', '탄육질']),
-            fire: findHeaderIdx(['fire', '불', '화']),
-            water: findHeaderIdx(['water', '물', '수']),
-            thunder: findHeaderIdx(['thunder', '번개', '뇌']),
-            ice: findHeaderIdx(['ice', '얼음', '빙']),
-            dragon: findHeaderIdx(['dragon', '용'])
-        };
-        const isPivotSchema = hasHeader && partCols.length > 0 && pivotIdx.name !== -1 && pivotIdx.slash !== -1;
-
-        if (isPivotSchema) {
-            const monsterMap = new Map();
-            for (let r = startIdx; r < lines.length; r++) {
-                const cols = parseCsvLine(lines[r]);
-                const monsterName = String(cols[pivotIdx.name] || '').trim();
-                if (!monsterName) continue;
-
-                const readPivotHz = (idx) => {
-                    if (idx === -1) return 0;
-                    const parsed = parseCsvNumber(cols[idx], 0);
-                    return sanitizeNumber(parsed, 0, 0, 200);
-                };
-
-                const hz = {
-                    slash: readPivotHz(pivotIdx.slash),
-                    blunt: readPivotHz(pivotIdx.blunt),
-                    shot: readPivotHz(pivotIdx.shot),
-                    fire: readPivotHz(pivotIdx.fire),
-                    water: readPivotHz(pivotIdx.water),
-                    thunder: readPivotHz(pivotIdx.thunder),
-                    ice: readPivotHz(pivotIdx.ice),
-                    dragon: readPivotHz(pivotIdx.dragon)
-                };
-
-                if (!monsterMap.has(monsterName)) {
-                    monsterMap.set(monsterName, { name: monsterName, enrageMult: 1.00, parts: {} });
-                }
-                const entry = monsterMap.get(monsterName);
-                const partNames = Array.from(new Set(
-                    partCols
-                        .map(pIdx => String(cols[pIdx] || '').trim())
-                        .filter(Boolean)
-                ));
-                const targets = partNames.length > 0 ? partNames : ['기본'];
-                targets.forEach(partName => {
-                    if (!entry.parts[partName]) entry.parts[partName] = {};
-                    entry.parts[partName]['기본'] = { ...hz };
-                });
-            }
-            const pivotResult = Array.from(monsterMap.values());
-            if (pivotResult.length > 0) return pivotResult;
+        if (!hasHeader || colIdx.name === undefined || colIdx.part === undefined) {
+            console.warn('[MHWs Calc] monsters.csv 헤더에서 name 또는 part 컬럼을 찾지 못했습니다.');
+            return [];
         }
 
-        const hasEnrageCol = colIdx.enrage !== undefined;
         const monsterMap = new Map();
-
-        for (let r = startIdx; r < lines.length; r++) {
+        for (let r = 1; r < lines.length; r++) {
             const cols = parseCsvLine(lines[r]);
-            const monsterName = (colIdx.monster !== undefined ? cols[colIdx.monster] : (hasHeader ? '' : cols[0])) || '';
-            const partName = (colIdx.part !== undefined ? cols[colIdx.part] : (hasHeader ? '' : cols[1])) || '';
-            const stateName = (colIdx.state !== undefined ? cols[colIdx.state] : (hasHeader ? '' : cols[2])) || '기본';
+            const monsterName = String(cols[colIdx.name] || '').trim();
+            const partName = String(cols[colIdx.part] || '').trim();
+            const stateName = colIdx.state !== undefined ? (String(cols[colIdx.state] || '').trim() || '기본') : '기본';
             if (!monsterName || !partName) continue;
 
-            const offset = hasHeader ? 0 : (cols.length >= 12 ? 1 : 0);
-            const enrageRaw = hasEnrageCol ? cols[colIdx.enrage] : (!hasHeader && cols.length >= 12 ? cols[11] : undefined);
-            const readNum = (fieldKey, fallbackIdx) =>
-                sanitizeNumber(colIdx[fieldKey] !== undefined ? cols[colIdx[fieldKey]] : (hasHeader ? 0 : cols[fallbackIdx + offset]), 0, 0, 200);
+            const readNum = (key) => (colIdx[key] !== undefined ? sanitizeNumber(parseCsvNumber(cols[colIdx[key]], 0), 0, 0, 200) : 0);
 
             if (!monsterMap.has(monsterName)) {
-                const parsedEnrage = sanitizeNumber(enrageRaw, 1.00, 0.80, 1.20);
-                monsterMap.set(monsterName, { name: monsterName, enrageMult: parsedEnrage, parts: {} });
-            } else if (enrageRaw !== undefined && enrageRaw !== '') {
-                const m = monsterMap.get(monsterName);
-                if (m.enrageMult === 1.00) {
-                    m.enrageMult = sanitizeNumber(enrageRaw, 1.00, 0.80, 1.20);
-                }
+                monsterMap.set(monsterName, {
+                    id: colIdx.id !== undefined ? String(cols[colIdx.id] || '').trim() : '',
+                    name: monsterName,
+                    enrageMult: 1.00,
+                    parts: {}
+                });
             }
             const entry = monsterMap.get(monsterName);
             if (!entry.parts[partName]) entry.parts[partName] = {};
             entry.parts[partName][stateName] = {
-                slash: readNum('slash', 3),
-                blunt: readNum('blunt', 4),
-                shot: readNum('shot', 5),
-                fire: readNum('fire', 6),
-                water: readNum('water', 7),
-                thunder: readNum('thunder', 8),
-                ice: readNum('ice', 9),
-                dragon: readNum('dragon', 10)
+                slash: readNum('slash'),
+                blunt: readNum('blunt'),
+                shot: readNum('shot'),
+                fire: readNum('fire'),
+                water: readNum('water'),
+                thunder: readNum('thunder'),
+                ice: readNum('ice'),
+                dragon: readNum('dragon')
             };
         }
-        const result = Array.from(monsterMap.values());
-        if (result.length === 0) {
-            console.warn('[MHWs Calc] monsters.csv 헤더/행 매칭 실패:', {
-                totalLines: lines.length,
-                firstRow: firstCols,
-                hasHeader,
-                colIdx
-            });
-        }
-        return result;
+
+        return Array.from(monsterMap.values());
     }
 
     // [수정 2] 내장 몬스터 폴백 제거 후 source를 'empty' 기준으로 통일
