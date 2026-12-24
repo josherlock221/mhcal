@@ -1533,10 +1533,10 @@
                 label: String(i),
                 v1: arrays.v1 ? (arrays.v1[i] ?? 0) : 0,
                 v2: arrays.v2 ? (arrays.v2[i] ?? '') : '',
-                rawFlat: arrays.rawFlat ? (arrays.rawFlat[i] ?? 0) : 0,
-                rawMult: arrays.rawMult ? (arrays.rawMult[i] ?? 1) : 1,
+                atkAdd: arrays.atkAdd ? (arrays.atkAdd[i] ?? 0) : 0,
+                atkMult: arrays.atkMult ? (arrays.atkMult[i] ?? 1) : 1,
                 aff: arrays.aff ? (arrays.aff[i] ?? 0) : 0,
-                elemFlat: arrays.elemFlat ? (arrays.elemFlat[i] ?? 0) : 0,
+                elemAdd: arrays.elemAdd ? (arrays.elemAdd[i] ?? 0) : 0,
                 elemMult: arrays.elemMult ? (arrays.elemMult[i] ?? 1) : 1,
                 physDmgMult: arrays.physDmgMult ? (arrays.physDmgMult[i] ?? 1) : 1,
                 elemDmgMult: arrays.elemDmgMult ? (arrays.elemDmgMult[i] ?? 1) : 1,
@@ -1551,15 +1551,15 @@
         return {
             id, sector, name, type: 'toggle', max: 1, defaultVal, defaultUptime, weapons,
             levels: [
-                { label: '미발동', v1: 0, v2: '', rawFlat: 0, rawMult: 1, aff: 0, elemFlat: 0, elemMult: 1, physDmgMult: 1, elemDmgMult: 1, critMult: 0, critElemMult: 0 },
+                { label: '미발동', v1: 0, v2: '', atkAdd: 0, atkMult: 1, aff: 0, elemAdd: 0, elemMult: 1, physDmgMult: 1, elemDmgMult: 1, critMult: 0, critElemMult: 0 },
                 {
                     label: props.activeLabel || '발동',
                     v1: props.v1 ?? 0,
                     v2: props.v2 ?? '',
-                    rawFlat: props.rawFlat ?? 0,
-                    rawMult: props.rawMult ?? 1,
+                    atkAdd: props.atkAdd ?? 0,
+                    atkMult: props.atkMult ?? 1,
                     aff: props.aff ?? 0,
-                    elemFlat: props.elemFlat ?? 0,
+                    elemAdd: props.elemAdd ?? 0,
                     elemMult: props.elemMult ?? 1,
                     physDmgMult: props.physDmgMult ?? 1,
                     elemDmgMult: props.elemDmgMult ?? 1,
@@ -2240,9 +2240,9 @@
         const text = String(raw || '').trim();
         if (!text) return null;
         const statKeyMap = {
-            atk_add: 'rawFlat', raw_flat: 'rawFlat', rawflat: 'rawFlat',
-            atk_mult: 'rawMult', raw_mult: 'rawMult', rawmult: 'rawMult',
-            elem_add: 'elemFlat', elem_flat: 'elemFlat', elemflat: 'elemFlat',
+            atk_add: 'atkAdd', atkadd: 'atkAdd',
+            atk_mult: 'atkMult', atkmult: 'atkMult',
+            elem_add: 'elemAdd', elemadd: 'elemAdd',
             elem_mult: 'elemMult', elem_mult_val: 'elemMult', elemmult: 'elemMult',
             affinity_pct: 'aff', aff: 'aff',
             phy_dam: 'physDmgMult', phys_dmg_mult: 'physDmgMult',
@@ -2310,7 +2310,7 @@
             const i = skill.levels.length;
             skill.levels.push({
                 label: skill.type === 'toggle' ? (i === 0 ? '미발동' : '발동') : String(i),
-                rawFlat: 0, rawMult: 1, aff: 0, elemFlat: 0, elemMult: 1,
+                atkAdd: 0, atkMult: 1, aff: 0, elemAdd: 0, elemMult: 1,
                 physDmgMult: 1, elemDmgMult: 1, critMult: 0, critElemMult: 0
             });
         }
@@ -2336,7 +2336,7 @@
         }
         if (Array.isArray(bucket) && Array.isArray(bucket[0])) {
             const sIdx = subIdx >= 0 ? Math.min(bucket.length - 1, subIdx) : 0;
-            const val = row.elemFlat?.[0];
+            const val = row.elemAdd?.[0];
             if (val !== undefined) {
                 bucket[sIdx][lvIdx] = val;
                 return true;
@@ -2345,20 +2345,20 @@
         }
         if (bucket.hit1 && bucket.hit5) {
             const target = subIdx === 0 ? bucket.hit1 : bucket.hit5;
-            if (row.rawFlat?.[0] !== undefined) target.raw[lvIdx] = row.rawFlat[0];
-            if (row.elemFlat?.[0] !== undefined) target.elem[lvIdx] = row.elemFlat[0];
+            if (row.atkAdd?.[0] !== undefined) target.raw[lvIdx] = row.atkAdd[0];
+            if (row.elemAdd?.[0] !== undefined) target.elem[lvIdx] = row.elemAdd[0];
             return true;
         }
-        if (bucket.rawMult || bucket.elemFlat) {
-            if (bucket.rawMult && row.rawMult?.[0] !== undefined) bucket.rawMult[lvIdx] = row.rawMult[0];
-            if (bucket.elemFlat && row.elemFlat?.[0] !== undefined) bucket.elemFlat[lvIdx] = row.elemFlat[0];
+        if (bucket.atkMult || bucket.elemAdd) {
+            if (bucket.atkMult && row.atkMult?.[0] !== undefined) bucket.atkMult[lvIdx] = row.atkMult[0];
+            if (bucket.elemAdd && row.elemAdd?.[0] !== undefined) bucket.elemAdd[lvIdx] = row.elemAdd[0];
             return true;
         }
         return false;
     }
 
     function applySkillFieldsToLevelObj(levelObj, row, idx) {
-        ['rawFlat', 'rawMult', 'aff', 'elemFlat', 'elemMult', 'physDmgMult', 'elemDmgMult', 'critMult', 'critElemMult'].forEach(field => {
+        ['atkAdd', 'atkMult', 'aff', 'elemAdd', 'elemMult', 'physDmgMult', 'elemDmgMult', 'critMult', 'critElemMult'].forEach(field => {
             const arr = row[field];
             if (!arr) return;
             const val = arr.length === 1 && idx === undefined ? arr[0] : arr[idx ?? 0];
@@ -3732,10 +3732,10 @@
             const ir = activeRule?.inputRule || { formulas: [] };
             ir.formulas.forEach(f => {
                 const computed = f.base + val * f.factor;
-                if (f.stat === 'rawFlat') atkAdd += computed;
-                else if (f.stat === 'elemFlat') elemAdd += computed;
+                if (f.stat === 'atkAdd') atkAdd += computed;
+                else if (f.stat === 'elemAdd') elemAdd += computed;
                 else if (f.stat === 'aff') aff += computed;
-                else if (f.stat === 'rawMult') atkMult *= computed;
+                else if (f.stat === 'atkMult') atkMult *= computed;
                 else if (f.stat === 'elemMult') elemMult *= computed;
                 else if (f.stat === 'physDmgMult') physDmgMult *= computed;
                 else if (f.stat === 'elemDmgMult') elemDmgMult *= computed;
@@ -3779,9 +3779,9 @@
                         const tgt = subVal === 0 ? wd.hit1 : wd.hit5;
                         atkAdd = tgt.raw?.[lvIdx] ?? atkAdd;
                         elemAdd = tgt.elem?.[lvIdx] ?? elemAdd;
-                    } else if (item.id === 'artillery' && wd.rawMult) {
-                        atkMult = wd.rawMult[lvIdx] ?? atkMult;
-                        elemAdd = wd.elemFlat?.[lvIdx] ?? elemAdd;
+                    } else if (item.id === 'artillery' && wd.atkMult) {
+                        atkMult = wd.atkMult[lvIdx] ?? atkMult;
+                        elemAdd = wd.elemAdd?.[lvIdx] ?? elemAdd;
                     }
                 } else if (item.subLevels && item.subLevels[subVal]?.[lvIdx]) {
                     const subObj = item.subLevels[subVal][lvIdx];
