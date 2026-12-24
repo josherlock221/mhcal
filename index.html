@@ -2357,42 +2357,28 @@
 
         const firstCols = parseCsvLine(lines[0]);
         const headerAlias = {
-            sector: ['sector', 'category', 'section', '섹터', '분류', '구분', '카테고리'],
-            id: ['id', 'skillid', 'code', '키', '스킬id', '스킬코드', '코드'],
-            name: ['name', 'skillname', 'skill', '이름', '스킬', '스킬명'],
-            cond: ['cond', 'condition', 'condkey', '조건코드', '조건값'],
-            condName: ['condname', 'conditionname', '조건명', '라벨'],
-            subCond: ['subcond', 'subcondition', '하위조건코드'],
-            subCondName: ['subcondname', 'subconditionname', '하위조건명'],
-            type: ['type', 'inputtype', '타입', '유형'],
-            max: ['max', 'maxlv', 'maxlevel', '최대레벨'],
-            level: ['level', 'lv', 'idx', '레벨', '단계'],
-            label: ['label', 'levellabel', '조건'],
-            sub: ['sub', 'suboption', 'substate', '하위조건', '세부조건'],
-            weapons: ['weapons', 'weapon', '적용무기', '무기', '무기군'],
-            rawFlat: ['atkadd', 'rawflat', 'atkflat', 'attackflat', '공격력고정', '공격력덧셈', '공격력+', '고정공격력'],
-            rawMult: ['atkmult', 'rawmult', 'attackmult', '공격력배율', '공격력×', '공격력*', '공격배율'],
-            aff: ['affinitypct', 'aff', 'affinity', 'crit', 'critrate', '회심', '회심률', '회심+'],
-            elemFlat: ['elemadd', 'elemflat', 'elementflat', '속성고정', '속성치덧셈', '속성치고정', '속성치+', '속성+'],
-            elemMult: ['elemmult', 'elementmult', '속성배율', '속성치배율', '속성치×', '속성×'],
-            physDmgMult: ['phydam', 'physdam', 'physdmgmult', 'physmult', 'physicalmult', '물리대미지배율', '물리대미지', '물리배율', '물리×'],
-            elemDmgMult: ['elemdam', 'elemdmgmult', 'elementdmgmult', '속성대미지배율', '속성대미지', '속성대미지×'],
-            critMult: ['critmult', 'critdmgmult', 'supercritmult', '회심배율', '회심보정', '회심대미지배율'],
-            critElemMult: ['critelemmult', 'critelementmult', '속성회심배율', '속성회심', '회심격속성'],
-            elemAddReq: ['elemaddreq', 'elemreq', '속성조건', '속성치덧셈조건'],
-            sharpnessReq: ['sharpnessreq', 'sharpreq', '예리도조건'],
-            ammoReq: ['ammoreq', '탄종조건'],
-            excludeId: ['excludeid', 'exclude', '제외id', '배타스킬'],
-            critOnly: ['critonly', '회심전용'],
-            inputRule: ['inputrule', '입력규칙'],
-            note: ['note', 'memo', '비고', '설명'],
-            defaultVal: ['defaultval', 'default', '기본값'],
-            defaultSubVal: ['defaultsubval', '기본하위값'],
-            defaultUptime: ['defaultuptime', 'uptime', '기본업타임', '업타임'],
-            nonMeta: ['nonmeta', 'isnonmeta', '비주류'],
-            refId: ['refid', '연동id'],
-            refText: ['reftext', '연동설명'],
-            weaponData: ['weapondata', '무기별데이터']
+            sector:       ['sector'],
+            id:           ['id'],
+            name:         ['name'],
+            cond:         ['cond'],
+            condName:     ['condname'],
+            subCond:      ['subcond'],
+            subCondName:  ['subcondname'],
+            weapons:      ['weapons'],
+            atkMult:      ['atkmult'],
+            atkAdd:       ['atkadd'],
+            elemMult:     ['elemmult'],
+            elemAdd:      ['elemadd'],
+            aff:          ['affinitypct'],
+            physDmgMult:  ['phydam'],
+            elemDmgMult:  ['elemdam'],
+            elemAddReq:   ['elemaddreq'],
+            sharpnessReq: ['sharpnessreq'],
+            ammoReq:      ['ammoreq'],
+            excludeId:    ['excludeid'],
+            critOnly:     ['critonly'],
+            inputRule:    ['inputrule'],
+            note:         ['note']
         };
         const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
         if (!hasHeader || (colIdx.id === undefined && colIdx.name === undefined)) {
@@ -2421,7 +2407,6 @@
             if (isRuleSchema && !condRaw) continue;
 
             const sectorRaw = colIdx.sector !== undefined ? normalizeCsvHeader(cols[colIdx.sector]) : '';
-            const typeRaw = colIdx.type !== undefined ? normalizeCsvHeader(cols[colIdx.type]) : '';
 
             rows.push({
                 isRuleSchema,
@@ -2432,35 +2417,21 @@
                 condName: condNameRaw || condRaw,
                 subCondRaw: colIdx.subCond !== undefined ? (cols[colIdx.subCond] || '').trim() : '',
                 subCondName: colIdx.subCondName !== undefined ? (cols[colIdx.subCondName] || '').trim() : '',
-                type: SKILL_TYPE_ALIAS[typeRaw] || undefined,
-                max: colIdx.max !== undefined ? parseCsvNumber(cols[colIdx.max], undefined) : undefined,
-                levelRaw: colIdx.level !== undefined ? (cols[colIdx.level] || '').trim() : '',
-                label: colIdx.label !== undefined ? (cols[colIdx.label] || '').trim() : '',
-                subRaw: colIdx.sub !== undefined ? (cols[colIdx.sub] || '').trim() : '',
                 weaponsRaw: colIdx.weapons !== undefined ? (cols[colIdx.weapons] || '').trim() : '',
-                rawFlat: colIdx.rawFlat !== undefined ? parseCsvArrayOrNumber(cols[colIdx.rawFlat]) : null,
-                rawMult: colIdx.rawMult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.rawMult]) : null,
+                atkAdd: colIdx.atkAdd !== undefined ? parseCsvArrayOrNumber(cols[colIdx.atkAdd]) : null,
+                atkMult: colIdx.atkMult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.atkMult]) : null,
                 aff: colIdx.aff !== undefined ? parseCsvArrayOrNumber(cols[colIdx.aff]) : null,
-                elemFlat: colIdx.elemFlat !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elemFlat]) : null,
+                elemAdd: colIdx.elemAdd !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elemAdd]) : null,
                 elemMult: colIdx.elemMult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elemMult]) : null,
                 physDmgMult: colIdx.physDmgMult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.physDmgMult]) : null,
                 elemDmgMult: colIdx.elemDmgMult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elemDmgMult]) : null,
-                critMult: colIdx.critMult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.critMult]) : null,
-                critElemMult: colIdx.critElemMult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.critElemMult]) : null,
                 elemAddReq: colIdx.elemAddReq !== undefined ? parseCsvTokenList(cols[colIdx.elemAddReq]) : null,
                 sharpnessReq: colIdx.sharpnessReq !== undefined ? parseCsvTokenList(cols[colIdx.sharpnessReq], resolveSharpnessKey) : null,
                 ammoReq: colIdx.ammoReq !== undefined ? parseCsvTokenList(cols[colIdx.ammoReq]) : null,
                 excludeIds: colIdx.excludeId !== undefined ? parseCsvTokenList(cols[colIdx.excludeId], (t) => String(t || '').trim()) : null,
                 critOnly: colIdx.critOnly !== undefined ? Boolean(parseCsvBoolean(cols[colIdx.critOnly])) : false,
                 inputRule: colIdx.inputRule !== undefined ? parseInputRule(cols[colIdx.inputRule]) : null,
-                note: colIdx.note !== undefined ? (cols[colIdx.note] || '').trim() : '',
-                defaultVal: colIdx.defaultVal !== undefined ? parseCsvNumber(cols[colIdx.defaultVal], undefined) : undefined,
-                defaultSubVal: colIdx.defaultSubVal !== undefined ? parseCsvNumber(cols[colIdx.defaultSubVal], undefined) : undefined,
-                defaultUptime: colIdx.defaultUptime !== undefined ? parseCsvUptime(cols[colIdx.defaultUptime]) : undefined,
-                nonMeta: colIdx.nonMeta !== undefined ? parseCsvBoolean(cols[colIdx.nonMeta]) : undefined,
-                refId: colIdx.refId !== undefined ? (cols[colIdx.refId] || '').trim() : '',
-                refText: colIdx.refText !== undefined ? (cols[colIdx.refText] || '').trim() : '',
-                weaponDataRaw: colIdx.weaponData !== undefined ? (cols[colIdx.weaponData] || '').trim() : ''
+                note: colIdx.note !== undefined ? (cols[colIdx.note] || '').trim() : ''
             });
         }
 
@@ -2548,10 +2519,10 @@
                         subCond: r.subCondRaw || '',
                         subCondName: r.subCondName || r.subCondRaw || '',
                         weapons: (weapons === undefined || weapons === null) ? null : weapons,
-                        rawMult: r.rawMult?.[0] ?? 1,
-                        rawFlat: r.rawFlat?.[0] ?? 0,
+                        atkMult: r.atkMult?.[0] ?? 1,
+                        atkAdd: r.atkAdd?.[0] ?? 0,
                         elemMult: r.elemMult?.[0] ?? 1,
-                        elemFlat: r.elemFlat?.[0] ?? 0,
+                        elemAdd: r.elemAdd?.[0] ?? 0,
                         aff: r.aff?.[0] ?? 0,
                         physDmgMult: r.physDmgMult?.[0] ?? 1,
                         elemDmgMult: r.elemDmgMult?.[0] ?? 1,
@@ -2646,10 +2617,10 @@
                     return {
                         cond: c.cond,
                         label: c.label,
-                        rawFlat: baseRule?.rawFlat ?? 0,
-                        rawMult: baseRule?.rawMult ?? 1,
+                        atkAdd: baseRule?.atkAdd ?? 0,
+                        atkMult: baseRule?.atkMult ?? 1,
                         aff: baseRule?.aff ?? 0,
-                        elemFlat: baseRule?.elemFlat ?? 0,
+                        elemAdd: baseRule?.elemAdd ?? 0,
                         elemMult: baseRule?.elemMult ?? 1,
                         physDmgMult: baseRule?.physDmgMult ?? 1,
                         elemDmgMult: baseRule?.elemDmgMult ?? 1,
@@ -3800,14 +3771,14 @@
         const subVal = Math.round(parseFloat(st?.subVal) || 0);
         const uptime = (item.defaultUptime === null ? 100 : sanitizeNumber(st?.uptime, 100, 0, 100)) / 100;
         const eff = {
-            rawFlat: 0, rawMult: 1, aff: 0, elemFlat: 0, elemMult: 1,
+            atkAdd: 0, atkMult: 1, aff: 0, elemAdd: 0, elemMult: 1,
             physDmgMult: 1, elemDmgMult: 1, critMult: 0, critElemMult: 0,
             displayLines: [], noteMsg: ''
         };
 
         if (item.type === 'ref' || val <= 0) return eff;
 
-        let rawFlat = 0, rawMult = 1, aff = 0, elemFlat = 0, elemMult = 1;
+        let atkAdd = 0, atkMult = 1, aff = 0, elemAdd = 0, elemMult = 1;
         let physDmgMult = 1, elemDmgMult = 1, critMult = 0, critElemMult = 0;
         let activeRule = null;
 
@@ -3816,10 +3787,10 @@
             const ir = activeRule?.inputRule || { formulas: [] };
             ir.formulas.forEach(f => {
                 const computed = f.base + val * f.factor;
-                if (f.stat === 'rawFlat') rawFlat += computed;
-                else if (f.stat === 'elemFlat') elemFlat += computed;
+                if (f.stat === 'rawFlat') atkAdd += computed;
+                else if (f.stat === 'elemFlat') elemAdd += computed;
                 else if (f.stat === 'aff') aff += computed;
-                else if (f.stat === 'rawMult') rawMult *= computed;
+                else if (f.stat === 'rawMult') atkMult *= computed;
                 else if (f.stat === 'elemMult') elemMult *= computed;
                 else if (f.stat === 'physDmgMult') physDmgMult *= computed;
                 else if (f.stat === 'elemDmgMult') elemDmgMult *= computed;
@@ -3832,20 +3803,20 @@
             activeRule = resolveCsvRuleForSkill(item, wType, condKey, subCondKey);
 
             if (activeRule) {
-                rawFlat = activeRule.rawFlat;
-                rawMult = activeRule.rawMult;
+                atkAdd = activeRule.atkAdd;
+                atkMult = activeRule.atkMult;
                 aff = activeRule.aff;
-                elemFlat = activeRule.elemFlat;
+                elemAdd = activeRule.elemAdd;
                 elemMult = activeRule.elemMult;
                 physDmgMult = activeRule.physDmgMult;
                 elemDmgMult = activeRule.elemDmgMult;
                 critMult = activeRule.critMult;
                 critElemMult = activeRule.critElemMult;
             } else {
-                rawFlat = lvObj.rawFlat || 0;
-                rawMult = lvObj.rawMult || 1;
+                atkAdd = lvObj.atkAdd || 0;
+                atkMult = lvObj.atkMult || 1;
                 aff = lvObj.aff || 0;
-                elemFlat = lvObj.elemFlat || 0;
+                elemAdd = lvObj.elemAdd || 0;
                 elemMult = lvObj.elemMult || 1;
                 physDmgMult = lvObj.physDmgMult || 1;
                 elemDmgMult = lvObj.elemDmgMult || 1;
@@ -3858,14 +3829,14 @@
                     if (item.id === 'critElement' && Array.isArray(wd)) critElemMult = wd[lvIdx] ?? critElemMult;
                     else if (item.id === 'bladescaleLoading' && Array.isArray(wd)) physDmgMult = wd[lvIdx] ?? physDmgMult;
                     else if (item.id === 'chargeMaster' || item.id === 'coalescence' || item.id === 'seriesDarkArtifice') elemMult = wd[lvIdx] ?? elemMult;
-                    else if (item.id === 'elementAbsorption' && Array.isArray(wd)) elemFlat = wd[Math.min(wd.length - 1, subVal)]?.[lvIdx] ?? elemFlat;
+                    else if (item.id === 'elementAbsorption' && Array.isArray(wd)) elemAdd = wd[Math.min(wd.length - 1, subVal)]?.[lvIdx] ?? elemAdd;
                     else if (item.id === 'burst' && wd.hit1 && wd.hit5) {
                         const tgt = subVal === 0 ? wd.hit1 : wd.hit5;
-                        rawFlat = tgt.raw?.[lvIdx] ?? rawFlat;
-                        elemFlat = tgt.elem?.[lvIdx] ?? elemFlat;
+                        atkAdd = tgt.raw?.[lvIdx] ?? atkAdd;
+                        elemAdd = tgt.elem?.[lvIdx] ?? elemAdd;
                     } else if (item.id === 'artillery' && wd.rawMult) {
-                        rawMult = wd.rawMult[lvIdx] ?? rawMult;
-                        elemFlat = wd.elemFlat?.[lvIdx] ?? elemFlat;
+                        atkMult = wd.rawMult[lvIdx] ?? atkMult;
+                        elemAdd = wd.elemFlat?.[lvIdx] ?? elemAdd;
                     }
                 } else if (item.subLevels && item.subLevels[subVal]?.[lvIdx]) {
                     const subObj = item.subLevels[subVal][lvIdx];
@@ -3885,22 +3856,22 @@
         });
         eff.noteMsg = restrict.noteMsg;
         if (restrict.blockAll) return eff;
-        if (restrict.blockElemFlat) elemFlat = 0;
+        if (restrict.blockElemFlat) elemAdd = 0;
 
-        eff.rawFlat = rawFlat * uptime;
-        eff.rawMult = 1 + (rawMult - 1) * uptime;
+        eff.atkAdd = atkAdd * uptime;
+        eff.atkMult = 1 + (atkMult - 1) * uptime;
         eff.aff = aff * uptime;
-        eff.elemFlat = elemFlat * uptime;
+        eff.elemAdd = elemAdd * uptime;
         eff.elemMult = 1 + (elemMult - 1) * uptime;
         eff.physDmgMult = 1 + (physDmgMult - 1) * uptime;
         eff.elemDmgMult = 1 + (elemDmgMult - 1) * uptime;
         eff.critMult = critMult > 0 ? 1.25 + (critMult - 1.25) * uptime : 0;
         eff.critElemMult = critElemMult > 0 ? 1.00 + (critElemMult - 1.00) * uptime : 0;
 
-        if (rawFlat !== 0) eff.displayLines.push(`공격력 ${rawFlat > 0 ? '+' : ''}${rawFlat}`);
-        if (rawMult !== 1) eff.displayLines.push(`공격력 ×${rawMult.toFixed(2)}`);
+        if (atkAdd !== 0) eff.displayLines.push(`공격력 ${atkAdd > 0 ? '+' : ''}${atkAdd}`);
+        if (atkMult !== 1) eff.displayLines.push(`공격력 ×${atkMult.toFixed(2)}`);
         if (aff !== 0) eff.displayLines.push(`회심률 ${aff > 0 ? '+' : ''}${aff}%`);
-        if (elemFlat !== 0) eff.displayLines.push(`속성치 +${elemFlat}`);
+        if (elemAdd !== 0) eff.displayLines.push(`속성치 +${elemAdd}`);
         if (elemMult !== 1) eff.displayLines.push(`속성치 ×${elemMult.toFixed(2)}`);
         if (physDmgMult !== 1) eff.displayLines.push(`물리 ×${physDmgMult.toFixed(2)}`);
         if (elemDmgMult !== 1) eff.displayLines.push(`속성 ×${elemDmgMult.toFixed(2)}`);
@@ -3998,10 +3969,10 @@
             const st = appState.itemStates[item.id];
             const eff = resolveSkillEffect(item, st, wType, restrictCtx);
 
-            skillRawFlat += eff.rawFlat;
-            skillRawMult *= eff.rawMult;
+            skillRawFlat += eff.atkAdd;
+            skillRawMult *= eff.atkMult;
             skillAff += eff.aff;
-            skillElemFlat += eff.elemFlat;
+            skillElemFlat += eff.elemAdd;
             skillElemMult *= eff.elemMult;
             skillPhysDmgMult *= eff.physDmgMult;
             skillElemDmgMult *= eff.elemDmgMult;
