@@ -95,7 +95,6 @@
             opacity: 0.6;
         }
 
-        /* 다크모드 시 하드코딩된 라이트 유틸리티 클래스 일괄 보정 (동적 생성 행/옵션 포함) */
         html.dark .bg-white { background-color: #0f172a !important; }
         html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.92) !important; }
         html.dark .bg-slate-50,
@@ -428,21 +427,6 @@
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
                                     <div id="bgChaseVal1" class="font-mono text-[11px] text-mh-muted whitespace-nowrap">기본 모션</div>
-                                </div>
-                                <div class="text-right text-mh-muted text-[11px]">상시</div>
-                            </div>
-
-                            <div id="basicRow_bgNormalSpec" class="hidden sector-grid-row px-2.5 py-1.5">
-                                <div class="font-semibold text-slate-900">통상 모드 특화형</div>
-                                <div class="px-0.5">
-                                    <select id="bgNormalSpec" onchange="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition">
-                                        <option value="0" selected>0</option>
-                                        <option value="1">1</option>
-                                        <option value="2">2</option>
-                                    </select>
-                                </div>
-                                <div class="flex flex-col items-center justify-center leading-tight">
-                                    <div id="bgNormalSpecVal1" class="font-mono text-[11px] text-mh-muted whitespace-nowrap">물리 보정 ×1.00</div>
                                 </div>
                                 <div class="text-right text-mh-muted text-[11px]">상시</div>
                             </div>
@@ -954,149 +938,148 @@
                 </section>
 
                 <section class="sector-card p-4 border-amber-400/70 shadow-gold-glow space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-mh-gold">최종 아티어 스탯</span>
-                    <span id="artianSummaryTag" class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded text-[11px] font-extrabold">공4예1</span>
-                </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-mh-gold">최종 아티어 스탯</span>
+                        <span id="artianSummaryTag" class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded text-[11px] font-extrabold">공4예1</span>
+                    </div>
 
-                <div class="grid grid-cols-2 gap-2.5 text-center">
-                    <div class="bg-mh-bg border border-mh-border rounded-lg p-3">
-                        <div class="text-[11px] text-mh-muted font-bold">공격력</div>
-                        <div id="artianResultRaw" class="text-2xl font-black font-mono text-slate-900 mt-0.5">0</div>
+                    <div class="grid grid-cols-2 gap-2.5 text-center">
+                        <div class="bg-mh-bg border border-mh-border rounded-lg p-3">
+                            <div class="text-[11px] text-mh-muted font-bold">공격력</div>
+                            <div id="artianResultRaw" class="text-2xl font-black font-mono text-slate-900 mt-0.5">0</div>
+                        </div>
+                        <div class="bg-mh-bg border border-mh-border rounded-lg p-3">
+                            <div class="text-[11px] text-mh-muted font-bold">속성치</div>
+                            <div id="artianResultElem" class="text-2xl font-black font-mono text-sky-700 mt-0.5">0</div>
+                        </div>
+                        <div class="bg-mh-bg border border-mh-border rounded-lg p-3">
+                            <div class="text-[11px] text-mh-muted font-bold">회심률</div>
+                            <div id="artianResultAff" class="text-2xl font-black font-mono text-amber-700 mt-0.5">0%</div>
+                        </div>
+                        <div class="bg-mh-bg border border-mh-border rounded-lg p-3">
+                            <div class="text-[11px] text-mh-muted font-bold">예리도</div>
+                            <div id="artianResultSharp" class="text-lg font-black font-mono text-slate-800 mt-1">-</div>
+                        </div>
                     </div>
-                    <div class="bg-mh-bg border border-mh-border rounded-lg p-3">
-                        <div class="text-[11px] text-mh-muted font-bold">속성치</div>
-                        <div id="artianResultElem" class="text-2xl font-black font-mono text-sky-700 mt-0.5">0</div>
-                    </div>
-                    <div class="bg-mh-bg border border-mh-border rounded-lg p-3">
-                        <div class="text-[11px] text-mh-muted font-bold">회심률</div>
-                        <div id="artianResultAff" class="text-2xl font-black font-mono text-amber-700 mt-0.5">0%</div>
-                    </div>
-                    <div class="bg-mh-bg border border-mh-border rounded-lg p-3">
-                        <div class="text-[11px] text-mh-muted font-bold">예리도</div>
-                        <div id="artianResultSharp" class="text-lg font-black font-mono text-slate-800 mt-1">-</div>
-                    </div>
-                </div>
 
-                <div class="bg-slate-50 border border-mh-border rounded-lg p-3 space-y-1.5 text-[11px]">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-mh-muted font-bold shrink-0">격화</span>
-                        <span id="artianAwakeningBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
+                    <div class="bg-slate-50 border border-mh-border rounded-lg p-3 space-y-1.5 text-[11px]">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-mh-muted font-bold shrink-0">격화</span>
+                            <span id="artianAwakeningBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-mh-muted font-bold shrink-0">생산 파츠</span>
+                            <span id="artianCraftBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-mh-muted font-bold shrink-0">복원 보너스</span>
+                            <span id="artianReinforceBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
+                        </div>
                     </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-mh-muted font-bold shrink-0">생산 파츠</span>
-                        <span id="artianCraftBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-mh-muted font-bold shrink-0">복원 보너스</span>
-                        <span id="artianReinforceBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
-                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- [뷰 2-B] 세팅 프리셋 관리 화면 -->
+        <div id="view_presets" class="hidden space-y-4">
+            <section class="sector-card p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4 text-mh-gold"></i>
+                        <span>세팅 프리셋 관리</span>
+                    </h2>
+                    <p class="text-xs text-mh-muted mt-0.5">무기 종류, 무기 섹터, 무기·방어구·그룹·시리즈·기타 스킬 섹터 설정을 프리셋으로 저장하고 계산기 상단에서 빠르게 전환할 수 있습니다.</p>
                 </div>
+                <button type="button" onclick="openSavePresetModal()" class="px-3.5 py-2 bg-mh-gold hover:bg-mh-goldLight text-white font-extrabold text-xs rounded-xl transition flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>현재 세팅 프리셋 저장</span>
+                </button>
             </section>
+
+            <div id="settingPresetsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </div>
+
+    </main>
+
+    <!-- 모달 1: 세팅 공유 모달 -->
+    <div id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" onclick="if(event.target === this) closeShareModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-mh-card border border-mh-border rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-mh-border pb-2.5">
+                <h3 id="shareModalTitle" class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="share-2" class="w-4 h-4 text-sky-600"></i>
+                    <span>세팅 공유 및 불러오기</span>
+                </h3>
+                <button type="button" onclick="closeShareModal()" aria-label="세팅 공유 모달 닫기" class="text-mh-muted hover:text-slate-900">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="shareUrlOutput" class="text-xs font-bold text-slate-700">공유 링크 (URL)</label>
+                <div class="flex gap-2">
+                    <input type="text" id="shareUrlOutput" readonly class="flex-1 bg-mh-bg border border-mh-border rounded-lg px-3 py-2 text-xs font-mono text-slate-800 outline-none">
+                    <button type="button" onclick="copyShareField('shareUrlOutput', '공유 링크가 복사되었습니다.')" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg transition whitespace-nowrap">복사</button>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label for="shareSummaryText" class="text-xs font-bold text-slate-700">요약 텍스트</label>
+                    <button type="button" onclick="copyShareField('shareSummaryText', '요약 텍스트가 복사되었습니다.')" class="text-[11px] font-bold text-sky-700 hover:underline">요약 복사</button>
+                </div>
+                <textarea id="shareSummaryText" rows="5" readonly class="w-full bg-mh-bg border border-mh-border rounded-lg px-3 py-2 text-xs font-mono text-slate-800 outline-none resize-none"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label for="shareJsonCode" class="text-xs font-bold text-slate-700">세팅 코드 (JSON)</label>
+                    <button type="button" onclick="copyShareField('shareJsonCode', '세팅 코드가 복사되었습니다.')" class="text-[11px] font-bold text-sky-700 hover:underline">코드 복사</button>
+                </div>
+                <textarea id="shareJsonCode" rows="4" placeholder="공유받은 JSON 세팅 코드를 여기에 붙여넣고 아래 버튼을 누르세요." class="w-full bg-mh-bg border border-mh-border rounded-lg px-3 py-2 text-xs font-mono text-slate-800 outline-none resize-none"></textarea>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeShareModal()" class="px-3.5 py-2 bg-mh-bg text-slate-700 hover:text-slate-900 text-xs font-bold rounded-lg border border-mh-border">닫기</button>
+                    <button type="button" onclick="importBuildFromJsonInput()" class="px-4 py-2 bg-mh-gold hover:bg-mh-goldLight text-white text-xs font-extrabold rounded-lg transition">코드 적용하기</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- [뷰 2-B] 세팅 프리셋 관리 화면 -->
-    <div id="view_presets" class="hidden space-y-4">
-        <section class="sector-card p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="layers" class="w-4 h-4 text-mh-gold"></i>
-                    <span>세팅 프리셋 관리</span>
-                </h2>
-                <p class="text-xs text-mh-muted mt-0.5">무기 종류, 무기 섹터, 무기·방어구·그룹·시리즈·기타 스킬 섹터 설정을 프리셋으로 저장하고 계산기 상단에서 빠르게 전환할 수 있습니다.</p>
-            </div>
-            <button type="button" onclick="openSavePresetModal()" class="px-3.5 py-2 bg-mh-gold hover:bg-mh-goldLight text-white font-extrabold text-xs rounded-xl transition flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>현재 세팅 프리셋 저장</span>
-            </button>
-        </section>
-
-        <div id="settingPresetsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-    </div>
-
-</main>
-
-<!-- 모달 1: 세팅 공유 모달 -->
-<div id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" onclick="if(event.target === this) closeShareModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-mh-card border border-mh-border rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between border-b border-mh-border pb-2.5">
-            <h3 id="shareModalTitle" class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                <i data-lucide="share-2" class="w-4 h-4 text-sky-600"></i>
-                <span>세팅 공유 및 불러오기</span>
-            </h3>
-            <button type="button" onclick="closeShareModal()" aria-label="세팅 공유 모달 닫기" class="text-mh-muted hover:text-slate-900">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-        </div>
-
-        <div class="space-y-1.5">
-            <label for="shareUrlOutput" class="text-xs font-bold text-slate-700">공유 링크 (URL)</label>
-            <div class="flex gap-2">
-                <input type="text" id="shareUrlOutput" readonly class="flex-1 bg-mh-bg border border-mh-border rounded-lg px-3 py-2 text-xs font-mono text-slate-800 outline-none">
-                <button type="button" onclick="copyShareField('shareUrlOutput', '공유 링크가 복사되었습니다.')" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg transition whitespace-nowrap">복사</button>
-            </div>
-        </div>
-
-        <div class="space-y-1.5">
+    <!-- 모달 2-B: 세팅 프리셋 저장 이름 입력 모달 -->
+    <div id="savePresetModal" role="dialog" aria-modal="true" aria-labelledby="savePresetModalTitle" onclick="if(event.target === this) closeSavePresetModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-mh-card border border-mh-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <label for="shareSummaryText" class="text-xs font-bold text-slate-700">요약 텍스트</label>
-                <button type="button" onclick="copyShareField('shareSummaryText', '요약 텍스트가 복사되었습니다.')" class="text-[11px] font-bold text-sky-700 hover:underline">요약 복사</button>
+                <h3 id="savePresetModalTitle" class="text-sm font-extrabold text-slate-900">세팅 프리셋 저장</h3>
+                <button type="button" onclick="closeSavePresetModal()" aria-label="세팅 프리셋 저장 모달 닫기" class="text-mh-muted hover:text-slate-900">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
             </div>
-            <textarea id="shareSummaryText" rows="5" readonly class="w-full bg-mh-bg border border-mh-border rounded-lg px-3 py-2 text-xs font-mono text-slate-800 outline-none resize-none"></textarea>
-        </div>
-
-        <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-                <label for="shareJsonCode" class="text-xs font-bold text-slate-700">세팅 코드 (JSON)</label>
-                <button type="button" onclick="copyShareField('shareJsonCode', '세팅 코드가 복사되었습니다.')" class="text-[11px] font-bold text-sky-700 hover:underline">코드 복사</button>
+            <div class="space-y-1.5">
+                <label class="text-xs text-mh-muted">프리셋 이름</label>
+                <input type="text" id="presetSaveNameInput" placeholder="예: 대검 참모아 범용 세팅" class="w-full bg-mh-bg border border-mh-border rounded-lg px-3 py-2 text-xs text-slate-900 font-semibold outline-none focus:border-mh-gold">
             </div>
-            <textarea id="shareJsonCode" rows="4" placeholder="공유받은 JSON 세팅 코드를 여기에 붙여넣고 아래 버튼을 누르세요." class="w-full bg-mh-bg border border-mh-border rounded-lg px-3 py-2 text-xs font-mono text-slate-800 outline-none resize-none"></textarea>
-            <div class="flex justify-end gap-2 pt-1">
-                <button type="button" onclick="closeShareModal()" class="px-3.5 py-2 bg-mh-bg text-slate-700 hover:text-slate-900 text-xs font-bold rounded-lg border border-mh-border">닫기</button>
-                <button type="button" onclick="importBuildFromJsonInput()" class="px-4 py-2 bg-mh-gold hover:bg-mh-goldLight text-white text-xs font-extrabold rounded-lg transition">코드 적용하기</button>
+            <p class="text-[11px] text-mh-muted">
+                무기 종류, 무기 섹터, 무기 스킬, 방어구 스킬, 그룹 스킬, 시리즈 스킬, 기타 섹터의 현재 설정이 저장됩니다.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeSavePresetModal()" class="px-3.5 py-2 bg-mh-bg text-slate-700 hover:text-slate-900 text-xs font-bold rounded-lg border border-mh-border">취소</button>
+                <button onclick="confirmSavePreset()" class="px-4 py-2 bg-mh-gold hover:bg-mh-goldLight text-white text-xs font-extrabold rounded-lg">저장하기</button>
             </div>
         </div>
     </div>
-</div>
 
-<!-- 모달 2-B: 세팅 프리셋 저장 이름 입력 모달 -->
-<div id="savePresetModal" role="dialog" aria-modal="true" aria-labelledby="savePresetModalTitle" onclick="if(event.target === this) closeSavePresetModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-mh-card border border-mh-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between">
-            <h3 id="savePresetModalTitle" class="text-sm font-extrabold text-slate-900">세팅 프리셋 저장</h3>
-            <button type="button" onclick="closeSavePresetModal()" aria-label="세팅 프리셋 저장 모달 닫기" class="text-mh-muted hover:text-slate-900">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-        </div>
-        <div class="space-y-1.5">
-            <label class="text-xs text-mh-muted">프리셋 이름</label>
-            <input type="text" id="presetSaveNameInput" placeholder="예: 대검 참모아 범용 세팅" class="w-full bg-mh-bg border border-mh-border rounded-lg px-3 py-2 text-xs text-slate-900 font-semibold outline-none focus:border-mh-gold">
-        </div>
-        <p class="text-[11px] text-mh-muted">
-            무기 종류, 무기 섹터, 무기 스킬, 방어구 스킬, 그룹 스킬, 시리즈 스킬, 기타 섹터의 현재 설정이 저장됩니다.
-        </p>
-        <div class="flex justify-end gap-2">
-            <button onclick="closeSavePresetModal()" class="px-3.5 py-2 bg-mh-bg text-slate-700 hover:text-slate-900 text-xs font-bold rounded-lg border border-mh-border">취소</button>
-            <button onclick="confirmSavePreset()" class="px-4 py-2 bg-mh-gold hover:bg-mh-goldLight text-white text-xs font-extrabold rounded-lg">저장하기</button>
+    <!-- 하단 알림 토스트 -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-white border border-amber-400 text-slate-900 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-bold">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-mh-gold"></i>
+            <span id="toastMessage">완료되었습니다.</span>
         </div>
     </div>
-</div>
-
-<!-- 하단 알림 토스트 -->
-<div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-white border border-amber-400 text-slate-900 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-bold">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-mh-gold"></i>
-        <span id="toastMessage">완료되었습니다.</span>
-    </div>
-</div>
 
 <script>
 (() => {
     const getElement = (id) => document.getElementById(id);
     const cloneData = (value) => JSON.parse(JSON.stringify(value));
 
-    // 다크 모드 토글 및 상태 동기화
     const THEME_STORAGE_KEY = 'MHWs_Theme';
     const CUSTOM_WEAPONS_KEY = 'MHWs_CustomWeapons_v1';
     const AUTO_SAVE_KEY = 'MHWs_AutoSaveState_v1';
@@ -1149,7 +1132,6 @@
         return Math.min(max, Math.max(min, num));
     }
 
-    // 통합 마스터 DB (예리도 / 무기강화 / 무기·모션·스킬 완전 분리)
     const DB = {
         sharpness: {
             base: {
@@ -1167,11 +1149,6 @@
         },
         weaponBuffs: {
             weapons: {},
-            hbgNormalSpec: {
-                0: { label: '0', phy_dam_mult: 1.00 },
-                1: { label: '1', phy_dam_mult: 1.075 },
-                2: { label: '2', phy_dam_mult: 1.15 }
-            },
             bowCoating: {
                 none: { label: '장전 해제', phy_dam_mult: 1.00 },
                 power: { label: '강격병', phy_dam_mult: 1.35 },
@@ -1221,10 +1198,8 @@
         return 'slash';
     }
 
-    // 무기 강화(자체 버프) 데이터는 외부 ./data/weapon_mechanics.csv에서 로드
     DB.weaponBuffs.weapons = {};
 
-    // 보우건 탄종 데이터는 외부 ./data/ammo.csv에서 로드
     let BOWGUN_AMMO_TABLES = {};
     const BOWGUN_AMMO_LABELS = {};
 
@@ -1238,7 +1213,6 @@
             : (rapidOn
                 ? (BOWGUN_AMMO_TABLES.lbg_rapid || {})
                 : (chaseOn ? (BOWGUN_AMMO_TABLES.lbg_chase || {}) : (BOWGUN_AMMO_TABLES.lbg_normal || {})));
-        // 속사·체이스샷 토글과 무관하게 lbg_special 탄종을 항상 함께 노출
         return Object.assign({}, baseTable, BOWGUN_AMMO_TABLES.lbg_special || {});
     }
 
@@ -1295,7 +1269,6 @@
         };
     }
 
-    // 활 화살 데이터는 외부 ./data/arrow.csv에서 로드
     const BOW_ARROW_LABELS = {};
     let BOW_ARROW_TABLE = {};
 
@@ -1409,54 +1382,8 @@
         applyMotionPreset(recalc);
     }
 
-    function makeLvItem(id, sector, name, maxLv, defaultVal, defaultUptime, arrays = {}) {
-        const levels = [];
-        for (let i = 0; i <= maxLv; i++) {
-            levels.push({
-                label: String(i),
-                v1: arrays.v1 ? (arrays.v1[i] ?? 0) : 0,
-                v2: arrays.v2 ? (arrays.v2[i] ?? '') : '',
-                atk_add: arrays.atk_add ? (arrays.atk_add[i] ?? 0) : 0,
-                atk_mult: arrays.atk_mult ? (arrays.atk_mult[i] ?? 1) : 1,
-                aff: arrays.aff ? (arrays.aff[i] ?? 0) : 0,
-                elem_add: arrays.elem_add ? (arrays.elem_add[i] ?? 0) : 0,
-                elem_mult: arrays.elem_mult ? (arrays.elem_mult[i] ?? 1) : 1,
-                phy_dam_mult: arrays.phy_dam_mult ? (arrays.phy_dam_mult[i] ?? 1) : 1,
-                elem_dam_mult: arrays.elem_dam_mult ? (arrays.elem_dam_mult[i] ?? 1) : 1,
-                critMult: arrays.critMult ? (arrays.critMult[i] ?? 0) : 0,
-                critElemMult: arrays.critElemMult ? (arrays.critElemMult[i] ?? 0) : 0
-            });
-        }
-        return { id, sector, name, type: 'level', max: maxLv, defaultVal, defaultUptime, levels };
-    }
-
-    function makeToggleItem(id, sector, name, defaultVal, defaultUptime, props = {}, weapons = null) {
-        return {
-            id, sector, name, type: 'toggle', max: 1, defaultVal, defaultUptime, weapons,
-            levels: [
-                { label: '미발동', v1: 0, v2: '', atk_add: 0, atk_mult: 1, aff: 0, elem_add: 0, elem_mult: 1, phy_dam_mult: 1, elem_dam_mult: 1, critMult: 0, critElemMult: 0 },
-                {
-                    label: props.activeLabel || '발동',
-                    v1: props.v1 ?? 0,
-                    v2: props.v2 ?? '',
-                    atk_add: props.atk_add ?? 0,
-                    atk_mult: props.atk_mult ?? 1,
-                    aff: props.aff ?? 0,
-                    elem_add: props.elem_add ?? 0,
-                    elem_mult: props.elem_mult ?? 1,
-                    phy_dam_mult: props.phy_dam_mult ?? 1,
-                    elem_dam_mult: props.elem_dam_mult ?? 1,
-                    critMult: props.critMult ?? 0,
-                    critElemMult: props.critElemMult ?? 0
-                }
-            ]
-        };
-    }
-
     function isSkillAvailableForWeapon(item, wType) {
         if (!item) return true;
-        // 무기 스킬 섹터만 weapon_skills.csv 매핑을 우선 적용하고,
-        // 방어구/회심/기타/그룹/시리즈 섹터는 CSV 누락으로 날아가지 않도록 기존 무기 제한 로직을 유지
         if (item.sector === 'weapon') {
             const allowedSet = WEAPON_SKILL_MAP?.[wType];
             if (externalDataMeta?.weaponSkills?.source === 'csv' && allowedSet && allowedSet.size > 0) {
@@ -1473,7 +1400,6 @@
         return item.weapons.includes(wType);
     }
 
-    // 비주류 설정 숨기기 토글 시 숨길 스킬 ID 목록
     const NON_META_SKILL_IDS = new Set([
         'elemResistanceConv', 'bludgeoner', 'chargeUp', 'drawPowerWeapon',
         'flamingChef', 'roastedPoacher', 'darknessWeapon', 'powerstoneWeapon',
@@ -1483,19 +1409,10 @@
         'slickedBlade', 'resonanceMelee', 'seriesResonanceRange', 'groupFortify'
     ]);
 
-    // 업타임 입력칸을 숨기고 상시(100%)로 고정할 스킬 ID 목록
     const ALWAYS_ON_SKILL_IDS = new Set([
-        'attackBoost',        // 공격
-        'elemResistanceConv', // 내성 변환
-        'bludgeoner',         // 둔기 사용
-        'elementAttack',      // 속성 공격 강화
-        'superCrit',          // 슈퍼회심
-        'critElement',        // 회심격[속성]
-        'criticalEye',        // 간파
-        'demondrug',          // 귀인약
-        'mealBuff',           // 식사
-        'powerCharm',         // 힘의 부적
-        'seriesEarthGrace'    // 은총
+        'attackBoost', 'elemResistanceConv', 'bludgeoner', 'elementAttack',
+        'superCrit', 'critElement', 'criticalEye', 'demondrug',
+        'mealBuff', 'powerCharm', 'seriesEarthGrace'
     ]);
 
     const DEFAULT_GAME_DB = {
@@ -1528,7 +1445,6 @@
             { id: 'm_cb_1', type: 'CB', name: '초고출력 속성 해방 베기', phy_mv: 90, elem_mv: 1.0, hits: 1 },
             { id: 'm_ig_1', type: 'IG', name: '비천나선참', phy_mv: 65, elem_mv: 1.0, hits: 1 }
         ],
-        // 스킬 데이터는 외부 ./data/skills.csv에서 로드
         skills: []
     };
 
@@ -1536,7 +1452,6 @@
     DB.motions = DEFAULT_GAME_DB.motions;
     DB.skills = DEFAULT_GAME_DB.skills;
 
-    // 중앙 통합 STATE
     const STATE = {
         weapon: {
             type: 'GS',
@@ -1555,7 +1470,6 @@
             uptime: 100,
             bgRapidFire: 0,
             bgChaseShot: 0,
-            bgNormalSpec: 0,
             bowCoating: 'power',
             bowCoatingUptime: 100
         },
@@ -1584,7 +1498,6 @@
         }
     };
 
-    // 애플리케이션 런타임 상태
     const appState = {
         gameDB: null,
         itemStates: STATE.skills,
@@ -1626,7 +1539,6 @@
         });
     }
 
-    // CSV 병합 이후 신규 스킬만 기본 상태로 보충 (기존 사용자 선택값 보존)
     function ensureItemStatesForAllSkills() {
         (appState.gameDB?.skills || DB.skills || []).forEach(item => {
             if (item.type === 'ref') return;
@@ -1640,7 +1552,6 @@
         });
     }
 
-    // 커스텀 아티어 무기 저장/로드
     function loadCustomWeapons() {
         try {
             const raw = localStorage.getItem(CUSTOM_WEAPONS_KEY);
@@ -1665,7 +1576,6 @@
         } catch (e) {}
     }
 
-    // 자동 저장 및 URL 공유 해시 복원
     function saveAutoStateNow() {
         try {
             const payload = {
@@ -1758,7 +1668,6 @@
         statusText: 'monsterDataStatus'
     };
 
-    // 저장소 구조(./data/*.csv)와 일치하는 외부 데이터 경로 정의
     const DATA_DIR = './data';
     const DATA_CSV_URLS = {
         monsters: `${DATA_DIR}/monsters.csv`,
@@ -1940,9 +1849,6 @@
         return cleaned.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
     }
 
-    // ------------------------------------------------------------------
-    // [2] 스킬 CSV (./data/skills.csv) 파싱 및 병합
-    // ------------------------------------------------------------------
     const SKILL_SECTOR_ALIAS = {
         weapon: 'weapon', weaponskill: 'weapon', '무기': 'weapon', '무기스킬': 'weapon',
         armor: 'armor', armorskill: 'armor', '방어구': 'armor', '방어구스킬': 'armor',
@@ -2103,7 +2009,6 @@
         return undefined;
     }
 
-    // min=0;max=50;step=1;elem_add=val*4 형태 안전 파서 (eval 미사용)
     function parseInputRule(raw) {
         const text = String(raw || '').trim();
         if (!text) return null;
@@ -2603,9 +2508,6 @@
         appState.lastSharpKey = null;
     }
 
-    // ------------------------------------------------------------------
-    // [3] 무기별 스킬 매핑 CSV (./data/weapon_skills.csv) 파싱 및 로드
-    // ------------------------------------------------------------------
     let WEAPON_SKILL_MAP = {};
 
     function parseWeaponSkillsCsvText(csvText) {
@@ -2659,9 +2561,6 @@
         return true;
     }
 
-    // ------------------------------------------------------------------
-    // [3-B] 무기 고유 메커니즘/강화 CSV (./data/weapon_mechanics.csv) 파싱 및 로드
-    // ------------------------------------------------------------------
     function parseWeaponMechanicsCsvText(csvText) {
         const lines = splitCsvLines(csvText);
         if (lines.length === 0) return {};
@@ -2731,9 +2630,6 @@
         return true;
     }
 
-    // ------------------------------------------------------------------
-    // [3-C] 건랜스 포격 CSV (./data/gl_shell.csv) 파싱 및 로드
-    // ------------------------------------------------------------------
     function parseGlShellCsvText(csvText) {
         const lines = splitCsvLines(csvText);
         if (lines.length === 0) return { table: {}, typeLabels: {}, powerLabels: {}, count: 0 };
@@ -2827,9 +2723,6 @@
         return true;
     }
 
-    // ------------------------------------------------------------------
-    // [3-D] 보우건 탄종 CSV (./data/ammo.csv) 파싱 및 로드
-    // ------------------------------------------------------------------
     function parseAmmoCsvText(csvText) {
         const lines = splitCsvLines(csvText);
         if (lines.length === 0) return { tables: {}, labels: {}, count: 0 };
@@ -2948,9 +2841,6 @@
         return true;
     }
 
-    // ------------------------------------------------------------------
-    // [3-E] 활 화살 CSV (./data/arrow.csv) 파싱 및 로드
-    // ------------------------------------------------------------------
     function parseArrowCsvText(csvText) {
         const lines = splitCsvLines(csvText);
         if (lines.length === 0) return { table: {}, labels: {}, count: 0 };
@@ -3585,11 +3475,6 @@
         refreshWeaponSpecificUI();
         syncMonsterHitzoneIfSelected();
 
-        if (wType === 'GS') {
-            const el = getElement('critElement');
-            if (el) { el.dataset.wType = wType; }
-        }
-
         if (recalc) calculateDamage();
     }
 
@@ -3608,7 +3493,6 @@
         getElement('basicRow_bgAmmo')?.classList.toggle('hidden', !isBG);
         getElement('basicRow_bgRapid')?.classList.toggle('hidden', !isLBG);
         getElement('basicRow_bgChase')?.classList.toggle('hidden', !isLBG);
-        getElement('basicRow_bgNormalSpec')?.classList.toggle('hidden', !isHBG);
         getElement('basicRow_bowArrow')?.classList.toggle('hidden', !isBow);
         getElement('basicRow_bowCoating')?.classList.toggle('hidden', !isBow);
 
@@ -3779,7 +3663,6 @@
         if (getElement('critEnabled')) getElement('critEnabled').value = '1';
         if (getElement('bgRapidFire')) getElement('bgRapidFire').value = '0';
         if (getElement('bgChaseShot')) getElement('bgChaseShot').value = '0';
-        if (getElement('bgNormalSpec')) getElement('bgNormalSpec').value = '0';
         if (getElement('bowCoating')) getElement('bowCoating').value = 'power';
         renderAllSectors();
         calculateDamage();
@@ -3795,7 +3678,6 @@
         showToast('모든 업타임이 100%로 초기화되었습니다.');
     }
 
-    // DOM -> STATE 동기화
     function syncStateFromDOM() {
         STATE.weapon.type = getElement('weaponType')?.value || 'GS';
         STATE.weapon.presetId = getElement('weaponPresetSelect')?.value || '';
@@ -3812,7 +3694,6 @@
         STATE.weaponBuff.uptime = sanitizeNumber(getElement('weaponBuffUptime')?.value, 100, 0, 100);
         STATE.weaponBuff.bgRapidFire = Number(getElement('bgRapidFire')?.value || 0);
         STATE.weaponBuff.bgChaseShot = Number(getElement('bgChaseShot')?.value || 0);
-        STATE.weaponBuff.bgNormalSpec = Number(getElement('bgNormalSpec')?.value || 0);
         STATE.weaponBuff.bowCoating = getElement('bowCoating')?.value || 'power';
         STATE.weaponBuff.bowCoatingUptime = sanitizeNumber(getElement('bowCoatingUptime')?.value, 100, 0, 100);
 
@@ -3831,7 +3712,6 @@
         STATE.context.bowChargeLevel = getElement('bowChargeLevel')?.value || '';
     }
 
-    // 단일 스킬의 현재 수치/배율/경고 계산 Resolver
     function resolveSkillEffect(item, st, wType, ctx = {}) {
         const val = parseFloat(st?.val) || 0;
         const subVal = Math.round(parseFloat(st?.subVal) || 0);
@@ -3942,7 +3822,6 @@
         return eff;
     }
 
-    // 핵심 대미지 계산 엔진
     function calculateDamage() {
         syncStateFromDOM();
 
@@ -3956,7 +3835,6 @@
         const baseAff = STATE.weapon.baseAffinity;
         const elemType = isBG ? (getSelectedBowgunAmmoData().forceElemType || STATE.weapon.elementType) : STATE.weapon.elementType;
 
-        // 예리도 배율 및 셀렉트 색상 동기화
         const sharpKey = STATE.sharpness.key;
         const sharpObj = SHARPNESS_DATA[sharpKey] || SHARPNESS_DATA.white;
         let phy_dam_mult = isSharp ? sharpObj.phy_dam_mult : 1.00;
@@ -3970,15 +3848,12 @@
         if (getElement('sharpRawVal')) getElement('sharpRawVal').textContent = `물리 보정 ×${phy_dam_mult.toFixed(2)}`;
         if (getElement('sharpElemVal')) getElement('sharpElemVal').textContent = `속성 보정 ×${elem_dam_mult.toFixed(2)}`;
 
-        // 기본 스탯 표시 갱신
         if (getElement('basicRawVal1')) getElement('basicRawVal1').textContent = `공격력 ${weapon_atk}`;
         if (getElement('basicElemVal1')) getElement('basicElemVal1').textContent = `속성치 ${weapon_elem}`;
         if (getElement('baseAffinityValDisplay')) getElement('baseAffinityValDisplay').textContent = `회심률 ${baseAff >= 0 ? '+' : ''}${baseAff}%`;
 
-        // 공격력 / 속성치 누적 변수
         let atk_add = 0, atk_mult = 1, elem_add = 0, elem_mult = 1;
 
-        // 무기 강화(자체 버프) 합산
         const buffCfg = DB.weaponBuffs.weapons[wType];
         if (buffCfg) {
             const opt = buffCfg.options.find(o => o.value === STATE.weaponBuff.value) || buffCfg.options[0];
@@ -3999,12 +3874,6 @@
             }
         }
 
-        // 헤비보우건 통상 모드 특화형 / 활 병
-        if (wType === 'HBG') {
-            const spec = DB.weaponBuffs.hbgNormalSpec[STATE.weaponBuff.bgNormalSpec] || DB.weaponBuffs.hbgNormalSpec[0];
-            phy_dam_mult *= spec.phy_dam_mult;
-            if (getElement('bgNormalSpecVal1')) getElement('bgNormalSpecVal1').textContent = `물리 보정 ×${spec.phy_dam_mult.toFixed(2)}`;
-        }
         if (isBow) {
             const coat = DB.weaponBuffs.bowCoating[STATE.weaponBuff.bowCoating] || DB.weaponBuffs.bowCoating.none;
             const up = STATE.weaponBuff.bowCoatingUptime / 100;
@@ -4012,7 +3881,6 @@
             if (getElement('bowCoatingVal1')) getElement('bowCoatingVal1').textContent = `물리 보정 ×${coat.phy_dam_mult.toFixed(2)}`;
         }
 
-        // 스킬 합산
         let skillAff = 0;
         let critBaseMult = 1.25;
         let critElemBaseMult = 1.00;
@@ -4052,7 +3920,6 @@
             }
         });
 
-        // 연동(ref) 항목 표시 갱신
         appState.gameDB.skills.filter(item => item.type === 'ref').forEach(refItem => {
             const targetEl = getElement(`valDisplay_${refItem.id}`);
             const targetSkill = appState.gameDB.skills.find(s => s.id === refItem.refId);
@@ -4066,14 +3933,12 @@
             }
         });
 
-        // 최종 공격력 / 속성치 / 회심률
         const total_atk = weapon_atk * atk_mult + atk_add;
         const total_elem = weapon_elem > 0 ? (weapon_elem * elem_mult + elem_add) : 0;
 
         const rawTotalAff = baseAff + skillAff;
         const cappedAff = Math.max(-100, Math.min(100, rawTotalAff));
 
-        // 모션 배율 및 육질
         let phy_mv = STATE.context.phy_mv;
         let elem_mv = STATE.context.elem_mv;
         let ignorePhyHz = false;
@@ -4096,14 +3961,10 @@
         const enrageMult = STATE.context.enrageMultiplier;
         if (getElement('enrageMultDisplay')) getElement('enrageMultDisplay').textContent = `대미지 ×${enrageMult.toFixed(2)}`;
 
-        // 회심 배율 결정
         const effectiveCritMult = critMode === 1 ? critBaseMult : (critMode === -1 ? 0.75 : 1.00);
         const effectiveCritElemMult = critMode === 1 ? critElemBaseMult : 1.00;
         if (getElement('critBaseMultDisplay')) getElement('critBaseMultDisplay').textContent = `회심 보정 ×${effectiveCritMult.toFixed(2)}`;
 
-        // 대미지 계산
-        // phy_dam = total_atk * phy_dam_mult * phy_mv * phy_hz (* enrageMult)
-        // elem_dam = (total_elem / 10) * elem_dam_mult * elem_mv * elem_hz (* enrageMult)
         const nonCritPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
         const nonCritElemDam = (total_elem / 10) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
         const nonCritTotal = nonCritPhyDam + nonCritElemDam;
@@ -4125,7 +3986,6 @@
         }
         const expectedTotal = phy_dam + elem_dam;
 
-        // 우측 리포트 UI 업데이트
         if (getElement('expectedTotalDamage')) getElement('expectedTotalDamage').textContent = expectedTotal.toFixed(1);
         if (getElement('expectedPhysDamage')) getElement('expectedPhysDamage').textContent = phy_dam.toFixed(1);
         if (getElement('expectedElemDamage')) getElement('expectedElemDamage').textContent = elem_dam.toFixed(1);
@@ -4157,7 +4017,6 @@
         scheduleAutoSaveState();
     }
 
-    // 스냅샷 / 비교(A · B)
     function captureCurrentStateSnapshot() {
         syncStateFromDOM();
         return {
@@ -4172,7 +4031,6 @@
             weaponBuffUptime: STATE.weaponBuff.uptime,
             bgRapidFire: STATE.weaponBuff.bgRapidFire,
             bgChaseShot: STATE.weaponBuff.bgChaseShot,
-            bgNormalSpec: STATE.weaponBuff.bgNormalSpec,
             bowCoating: STATE.weaponBuff.bowCoating,
             bowCoatingUptime: STATE.weaponBuff.bowCoatingUptime,
             critEnabled: STATE.context.critEnabled,
@@ -4325,7 +4183,6 @@
             : `<span class="font-bold ${winner === 'B' ? 'text-sky-700' : 'text-mh-gold'}">조건 ${winner}</span>가 <strong>${Math.abs(diff).toFixed(1)}</strong> (${Math.abs(pct).toFixed(2)}%) 더 높습니다.`;
     }
 
-    // 세팅 공유 모달
     function openShareModal() {
         const snap = captureCurrentStateSnapshot();
         const jsonStr = JSON.stringify(snap);
@@ -4386,7 +4243,6 @@
         }
     }
 
-    // 세팅 프리셋 관리
     function loadSettingPresets() {
         try {
             const raw = localStorage.getItem(PRESETS_KEY);
@@ -4492,7 +4348,6 @@
         showToast('프리셋이 삭제되었습니다.');
     }
 
-    // 아티어 무기 계산기
     function initArtianSelectors() {
         const opts = [
             { v: 'atk', l: '기초공격력 강화 (+5)' },
@@ -4609,7 +4464,6 @@
         showToast(`"${name}" 무기 프리셋이 저장되었습니다.`);
     }
 
-    // 메인 탭 전환
     function switchMainTab(tab) {
         ['calc', 'artian', 'presets'].forEach(key => {
             const view = getElement(`view_${key}`);
@@ -4624,7 +4478,6 @@
         });
     }
 
-    // 토스트 알림
     function showToast(msg) {
         const box = getElement('toastBox');
         const text = getElement('toastMessage');
@@ -4637,7 +4490,6 @@
         }, 2200);
     }
 
-    // 초기화
     document.addEventListener('DOMContentLoaded', () => {
         appState.gameDB = cloneData(DB);
         loadCustomWeapons();
@@ -4686,3 +4538,5 @@
     });
 })()
 </script>
+</body>
+</html>
