@@ -1,0 +1,38 @@
+﻿arrow_type,arrow_name,coating,charge,part_order,part_label,dmg_type,phy_mv,elem_mv,hits
+charge_shot,모아 쏘기,,1,,,,11,0.4,1
+charge_shot,모아 쏘기,pierce,1,,,,5.28,0.2,1
+charge_shot,모아 쏘기,,2,,,,12.1,0.7,2
+charge_shot,모아 쏘기,pierce,2,,,,6.6,0.3,2
+charge_shot,모아 쏘기,,3,,,,13.2,1,3
+charge_shot,모아 쏘기,pierce,3,,,,7.92,0.4,3
+quick_shot,퀵샷,,,,,,11,0.4,3
+quick_shot,퀵샷,pierce,,,,,5.28,0.13,3
+power,강사,,1,,,,11,0.4,3
+power,강사,pierce,1,,,,5.28,0.13,3
+power,강사,,2,,,,12.1,0.67,4
+power,강사,pierce,2,,,,6.6,0.2,4
+power,강사,,3,,,,13.2,0.8,5
+power,강사,pierce,3,,,,7.92,0.27,5
+volley,강연사,,1,,,,14.3,0.6,4
+volley,강연사,pierce,1,,,,6.6,0.2,4
+volley,강연사,,2,,,,15.4,0.87,5
+volley,강연사,pierce,2,,,,7.92,0.27,5
+volley,강연사,,3,,,,16.5,1,6
+volley,강연사,pierce,3,,,,9.24,0.34,6
+flying_shot,비연 쏘기,,1,,,,11,0.4,3
+flying_shot,비연 쏘기,pierce,1,,,,5.28,0.13,3
+flying_shot,비연 쏘기,,2,,,,12.1,0.67,4
+flying_shot,비연 쏘기,pierce,2,,,,6.6,0.2,4
+flying_shot,비연 쏘기,,3,,,,13.2,0.8,5
+flying_shot,비연 쏘기,pierce,3,,,,7.92,0.27,5
+arc_shot,곡사,,1,1,1타,,9,0,4
+arc_shot,곡사,,1,2,2타,,13,0,4
+arc_shot,곡사,,2,1,1타,,10,0,5
+arc_shot,곡사,,2,2,2타,,13,0,6
+arc_shot,곡사,,3,1,1타,,11,0,7
+arc_shot,곡사,,3,2,2타,,13,0,8
+dragon_piercer,용화살,,,,,slash,27.5,0.3,1
+dragon_piercer_moment,용화살 찰나,,,,,slash,19.8,0.3,1
+thousand_dragons,용의 천천시,,,,,,27.5,0.5,6
+thousand_dragons,용의 천천시,pierce,,,,,17.16,0.5,6
+focus_shot,집중 쏘기 [전우],,,,,,12,0.5,1
