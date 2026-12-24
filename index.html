@@ -585,17 +585,6 @@
                                     <input type="number" id="elem_mv" value="0.0" min="0" max="10" step="0.1" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
-                                    <div id="motionRawDisplay" class="font-mono text-[11px] text-slate-800 font-semibold whitespace-nowrap">모션 ×0.00</div>
-                                </div>
-                                <div class="text-right text-mh-muted text-[11px]">단위 %</div>
-                            </div>
-
-                            <div class="sector-grid-row px-2.5 py-1.5">
-                                <div class="font-semibold text-slate-900">속성 모션 배율</div>
-                                <div class="px-0.5">
-                                    <input type="number" id="motionElem" value="0.0" min="0" max="10" step="0.1" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
-                                </div>
-                                <div class="flex flex-col items-center justify-center leading-tight">
                                     <div id="motionElemDisplay" class="font-mono text-[11px] text-sky-700 font-semibold whitespace-nowrap">속성 ×0.0</div>
                                 </div>
                                 <div class="text-right text-mh-muted text-[11px]">배수</div>
@@ -665,17 +654,6 @@
                                 <div class="font-semibold text-slate-900">속성 육질</div>
                                 <div class="px-0.5">
                                     <input type="number" id="elem_hz" value="0" min="0" max="200" oninput="onManualHitzoneInput()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
-                                </div>
-                                <div class="flex flex-col items-center justify-center leading-tight">
-                                    <div class="font-mono text-[11px] text-slate-800 font-semibold whitespace-nowrap">-</div>
-                                </div>
-                                <div class="text-right text-mh-muted text-[11px]">부위</div>
-                            </div>
-
-                            <div class="sector-grid-row px-2.5 py-1.5">
-                                <div class="font-semibold text-slate-900">속성 육질</div>
-                                <div class="px-0.5">
-                                    <input type="number" id="elemHitzone" value="0" min="0" max="200" oninput="onManualHitzoneInput()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
                                     <div class="font-mono text-[11px] text-sky-700 font-semibold whitespace-nowrap">-</div>
@@ -4117,13 +4095,6 @@
         if (getElement('elem_hz') && snap.elem_hz !== undefined) getElement('elem_hz').value = snap.elem_hz;
         if (getElement('phy_mv') && snap.phy_mv !== undefined) getElement('phy_mv').value = snap.phy_mv;
         if (getElement('elem_mv') && snap.elem_mv !== undefined) getElement('elem_mv').value = snap.elem_mv;
-        const elemHzVal = snap.elem_hz ?? snap.elemHitzone;
-        const phyMvVal = snap.phy_mv ?? snap.motionRaw;
-        const elemMvVal = snap.elem_mv ?? snap.motionElem;
-        if (getElement('phy_hz') && phyHzVal !== undefined) getElement('phy_hz').value = phyHzVal;
-        if (getElement('elem_hz') && elemHzVal !== undefined) getElement('elem_hz').value = elemHzVal;
-        if (getElement('phy_mv') && phyMvVal !== undefined) getElement('phy_mv').value = phyMvVal;
-        if (getElement('elem_mv') && elemMvVal !== undefined) getElement('elem_mv').value = elemMvVal;
 
         if (monsterDataMeta.initialized) {
             populateMonsterSelect(snap.monsterName || '', snap.partName || '', snap.monsterState || '', Boolean(snap.hitzoneManualOverride));
