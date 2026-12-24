@@ -1,0 +1,49 @@
+﻿id,shell_type,shell_type_name,shell_power,shell_power_name,motion_name,phy_mv,elem_type,elem_val,hits,ignore_phy_hz
+GL_sh_1,normal,일반형,slightly_weak,조금 약함,포격,7,fire,60,1,1
+GL_sh_2,normal,일반형,slightly_weak,조금 약함,모으기 포격,12.6,fire,60,1,1
+GL_sh_3,normal,일반형,slightly_weak,조금 약함,풀버스트,9.8,fire,60,1,1
+GL_sh_4,normal,일반형,slightly_weak,조금 약함,용항 풀버스트,8.75,fire,60,1,1
+GL_sh_5,normal,일반형,slightly_weak,조금 약함,용격포,39,fire,220,1,1
+GL_sh_6,normal,일반형,slightly_weak,조금 약함,용항포,23,fire,190,1,1
+GL_sh_1,normal,일반형,normal,보통,포격,8,fire,70,1,1
+GL_sh_2,normal,일반형,normal,보통,모으기 포격,14.4,fire,70,1,1
+GL_sh_3,normal,일반형,normal,보통,풀버스트,11.2,fire,70,1,1
+GL_sh_4,normal,일반형,normal,보통,용항 풀버스트,10,fire,70,1,1
+GL_sh_5,normal,일반형,normal,보통,용격포,43,fire,240,1,1
+GL_sh_6,normal,일반형,normal,보통,용항포,25,fire,210,1,1
+GL_sh_1,normal,일반형,slightly_strong,조금 강함,포격,9,fire,80,1,1
+GL_sh_2,normal,일반형,slightly_strong,조금 강함,모으기 포격,16.2,fire,80,1,1
+GL_sh_3,normal,일반형,slightly_strong,조금 강함,풀버스트,12.6,fire,80,1,1
+GL_sh_4,normal,일반형,slightly_strong,조금 강함,용항 풀버스트,11.25,fire,80,1,1
+GL_sh_5,normal,일반형,slightly_strong,조금 강함,용격포,47,fire,260,1,1
+GL_sh_6,normal,일반형,slightly_strong,조금 강함,용항포,28,fire,230,1,1
+GL_sh_1,wide,확산형,normal,보통,포격,19,fire,100,1,1
+GL_sh_2,wide,확산형,normal,보통,모으기 포격,34.2,fire,100,1,1
+GL_sh_3,wide,확산형,normal,보통,풀버스트,25.65,fire,100,1,1
+GL_sh_4,wide,확산형,normal,보통,용항 풀버스트,19.95,fire,100,1,1
+GL_sh_5,wide,확산형,normal,보통,용격포,50,fire,260,1,1
+GL_sh_6,wide,확산형,normal,보통,용항포,25,fire,210,1,1
+GL_sh_1,wide,확산형,slightly_strong,조금 강함,포격,21,fire,110,1,1
+GL_sh_2,wide,확산형,slightly_strong,조금 강함,모으기 포격,37.8,fire,110,1,1
+GL_sh_3,wide,확산형,slightly_strong,조금 강함,풀버스트,28.35,fire,110,1,1
+GL_sh_4,wide,확산형,slightly_strong,조금 강함,용항 풀버스트,22.05,fire,110,1,1
+GL_sh_5,wide,확산형,slightly_strong,조금 강함,용격포,50,fire,260,1,1
+GL_sh_6,wide,확산형,slightly_strong,조금 강함,용항포,25,fire,210,1,1
+GL_sh_1,wide,확산형,strong,강함,포격,23,fire,120,1,1
+GL_sh_2,wide,확산형,strong,강함,모으기 포격,41.4,fire,120,1,1
+GL_sh_3,wide,확산형,strong,강함,풀버스트,31.05,fire,120,1,1
+GL_sh_4,wide,확산형,strong,강함,용항 풀버스트,24.15,fire,120,1,1
+GL_sh_5,wide,확산형,strong,강함,용격포,60,fire,320,1,1
+GL_sh_6,wide,확산형,strong,강함,용항포,30,fire,250,1,1
+GL_sh_1,long,방사형,normal,보통,포격,11,fire,150,1,1
+GL_sh_2,long,방사형,normal,보통,모으기 포격,19.8,fire,150,1,1
+GL_sh_3,long,방사형,normal,보통,풀버스트,15.4,fire,150,1,1
+GL_sh_4,long,방사형,normal,보통,용항 풀버스트,12.1,fire,150,1,1
+GL_sh_5,long,방사형,normal,보통,용격포,43,fire,240,1,1
+GL_sh_6,long,방사형,normal,보통,용항포,37,fire,210,1,1
+GL_sh_1,long,방사형,slightly_strong,조금 강함,포격,12,fire,160,1,1
+GL_sh_2,long,방사형,slightly_strong,조금 강함,모으기 포격,21.6,fire,160,1,1
+GL_sh_3,long,방사형,slightly_strong,조금 강함,풀버스트,16.8,fire,160,1,1
+GL_sh_4,long,방사형,slightly_strong,조금 강함,용항 풀버스트,13.2,fire,160,1,1
+GL_sh_5,long,방사형,slightly_strong,조금 강함,용격포,47,fire,260,1,1
+GL_sh_6,long,방사형,slightly_strong,조금 강함,용항포,42,fire,230,1,1
