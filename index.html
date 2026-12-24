@@ -2872,15 +2872,15 @@
 
         const firstCols = parseCsvLine(lines[0]);
         const headerAlias = {
-            weapon:      ['weapons', 'weapon', 'wtype', '무기', '무기종류'],
-            label:       ['name', 'label', 'group', '항목', '이름', '강화명'],
-            value:       ['cond', 'value', 'key', 'code', '조건', '조건코드', '키'],
-            optLabel:    ['condname', 'optlabel', 'option', '옵션', '조건명', '라벨'],
-            rawMult:     ['atkmult', 'rawmult', '공격력배율'],
-            rawFlat:     ['atkadd', 'rawflat', '공격력고정', '공격력덧셈'],
-            elemMult:    ['elemmult', '속성배율', '속성치배율'],
-            elemDmgMult: ['elemdam', 'elemdmgmult', '속성대미지배율'],
-            physDmgMult: ['phydam', 'physdam', 'physdmgmult', '물리대미지배율']
+            weapon:      ['weapons'],
+            label:       ['name'],
+            value:       ['cond'],
+            optLabel:    ['condname'],
+            atkMult:     ['atkmult'],
+            atkAdd:      ['atkadd'],
+            elemMult:    ['elemmult'],
+            elemDmgMult: ['elemdam'],
+            physDmgMult: ['phydam']
         };
         const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
         if (!hasHeader || colIdx.weapon === undefined || colIdx.value === undefined) return {};
@@ -2901,8 +2901,8 @@
             result[wCode].options.push({
                 value,
                 label: optLabel || value,
-                rawMult: colIdx.rawMult !== undefined ? (parseCsvNumber(cols[colIdx.rawMult], 1) ?? 1) : 1,
-                rawFlat: colIdx.rawFlat !== undefined ? (parseCsvNumber(cols[colIdx.rawFlat], 0) ?? 0) : 0,
+                atkMult: colIdx.atkMult !== undefined ? (parseCsvNumber(cols[colIdx.atkMult], 1) ?? 1) : 1,
+                atkAdd: colIdx.atkAdd !== undefined ? (parseCsvNumber(cols[colIdx.atkAdd], 0) ?? 0) : 0,
                 elemMult: colIdx.elemMult !== undefined ? (parseCsvNumber(cols[colIdx.elemMult], 1) ?? 1) : 1,
                 elemDmgMult: colIdx.elemDmgMult !== undefined ? (parseCsvNumber(cols[colIdx.elemDmgMult], 1) ?? 1) : 1,
                 physDmgMult: colIdx.physDmgMult !== undefined ? (parseCsvNumber(cols[colIdx.physDmgMult], 1) ?? 1) : 1
@@ -3848,15 +3848,15 @@
         if (buffCfg) {
             const opt = buffCfg.options.find(o => o.value === STATE.weaponBuff.value) || buffCfg.options[0];
             const up = STATE.weaponBuff.uptime / 100;
-            buffRawFlat = (opt.rawFlat || 0) * up;
-            buffRawMult = 1 + ((opt.rawMult || 1) - 1) * up;
+            buffRawFlat = (opt.atkAdd || 0) * up;
+            buffRawMult = 1 + ((opt.atkMult || 1) - 1) * up;
             buffElemMult = 1 + ((opt.elemMult || 1) - 1) * up;
             buffPhysDmgMult = 1 + ((opt.physDmgMult || 1) - 1) * up;
             buffElemDmgMult = 1 + ((opt.elemDmgMult || 1) - 1) * up;
 
             const v1El = getElement('weaponBuffVal1');
             const v2El = getElement('weaponBuffVal2');
-            if (v1El) v1El.textContent = opt.rawFlat ? `공격력 +${opt.rawFlat}` : (opt.physDmgMult !== 1 ? `물리 ×${opt.physDmgMult.toFixed(2)}` : `공격력 ×${(opt.rawMult || 1).toFixed(2)}`);
+            if (v1El) v1El.textContent = opt.atkAdd ? `공격력 +${opt.atkAdd}` : (opt.physDmgMult !== 1 ? `물리 ×${opt.physDmgMult.toFixed(2)}` : `공격력 ×${(opt.atkMult || 1).toFixed(2)}`);
             if (v2El) {
                 const hasElem = (opt.elemMult && opt.elemMult !== 1) || (opt.elemDmgMult && opt.elemDmgMult !== 1);
                 v2El.classList.toggle('hidden', !hasElem);
