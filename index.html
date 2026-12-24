@@ -3896,6 +3896,12 @@
             elem_dam_mult *= eff.elem_dam_mult;
             if (eff.critMult > 0) critBaseMult = Math.max(critBaseMult, eff.critMult);
             if (eff.critElemMult > 0) critElemBaseMult = Math.max(critElemBaseMult, eff.critElemMult);
+            if ((item.name && item.name.includes('슈퍼회심')) || item.id === 'superCrit') {
+                if (eff.phy_dam_mult > 1) critBaseMult = Math.max(critBaseMult, eff.phy_dam_mult);
+            }
+            if ((item.name && item.name.includes('회심격[속성]')) || item.id === 'critElement') {
+                if (eff.elem_dam_mult > 1) critElemBaseMult = Math.max(critElemBaseMult, eff.elem_dam_mult);
+            }
 
             const valEl = getElement(`valDisplay_${item.id}`);
             if (valEl) {
@@ -3964,36 +3970,36 @@
         const effectiveCritElemMult = critMode === 1 ? critElemBaseMult : 1.00;
         if (getElement('critBaseMultDisplay')) getElement('critBaseMultDisplay').textContent = `회심 보정 ×${effectiveCritMult.toFixed(2)}`;
 
-        let nonCritPhyDam = 0;
-        let nonCritElemDam = 0;
+        let critPhyDam = 0;
+        let critElemDam = 0;
         if (glShellMotion) {
             // [건랜스 포격]
-            nonCritPhyDam = (total_atk / 100) * phy_mv * enrageMult;
-            nonCritElemDam = (total_elem / 100) * (elem_hz / 100) * enrageMult;
+            critPhyDam = (total_atk / 100) * phy_mv * enrageMult;
+            critElemDam = (total_elem / 100) * (elem_hz / 100) * enrageMult;
         } else if (isBG) {
             // [보우건 탄]
-            nonCritPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
-            nonCritElemDam = (total_elem / 100) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
+            critPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
+            critElemDam = (total_elem / 100) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
         } else {
             // [기본 & 활]
-            nonCritPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
-            nonCritElemDam = (total_elem / 10) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
+            critPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
+            critElemDam = (total_elem / 10) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
         }
-        const nonCritTotal = nonCritPhyDam + nonCritElemDam;
-
-        const critPhyDam = glShellMotion ? nonCritPhyDam : nonCritPhyDam * effectiveCritMult;
-        const critElemDam = glShellMotion ? nonCritElemDam : nonCritElemDam * effectiveCritElemMult;
         const critTotal = critPhyDam + critElemDam;
+
+        const nonCritPhyDam = glShellMotion ? critPhyDam : (effectiveCritMult !== 0 ? critPhyDam / effectiveCritMult : critPhyDam);
+        const nonCritElemDam = glShellMotion ? critElemDam : (effectiveCritElemMult !== 0 ? critElemDam / effectiveCritElemMult : critElemDam);
+        const nonCritTotal = nonCritPhyDam + nonCritElemDam;
 
         let phy_dam = nonCritPhyDam;
         let elem_dam = nonCritElemDam;
         if (!glShellMotion && critMode === 1) {
             const p = Math.max(0, cappedAff) / 100;
-            phy_dam = nonCritPhyDam * (1 - p) + critPhyDam * p;
-            elem_dam = nonCritElemDam * (1 - p) + critElemDam * p;
+            phy_dam = critPhyDam * p + nonCritPhyDam * (1 - p);
+            elem_dam = critElemDam * p + nonCritElemDam * (1 - p);
         } else if (!glShellMotion && critMode === -1) {
             const p = Math.max(0, Math.abs(Math.min(0, cappedAff))) / 100;
-            phy_dam = nonCritPhyDam * (1 - p) + critPhyDam * p;
+            phy_dam = critPhyDam * p + nonCritPhyDam * (1 - p);
             elem_dam = nonCritElemDam;
         }
         const expectedTotal = phy_dam + elem_dam;
