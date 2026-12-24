@@ -3959,33 +3959,35 @@
         // 예리도 배율 및 셀렉트 색상 동기화
         const sharpKey = STATE.sharpness.key;
         const sharpObj = SHARPNESS_DATA[sharpKey] || SHARPNESS_DATA.white;
-        const sharpPhyDamMult = isSharp ? sharpObj.phy_dam_mult : 1.00;
-        const sharpElemDamMult = isSharp ? sharpObj.elem_dam_mult : 1.00;
+        let phy_dam_mult = isSharp ? sharpObj.phy_dam_mult : 1.00;
+        let elem_dam_mult = isSharp ? sharpObj.elem_dam_mult : 1.00;
 
         const sharpEl = getElement('sharpness');
         if (sharpEl && appState.lastSharpKey !== sharpKey) {
             sharpEl.className = `w-full border rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition ${sharpObj.selectCls}`;
             appState.lastSharpKey = sharpKey;
         }
-        if (getElement('sharpRawVal')) getElement('sharpRawVal').textContent = `물리 보정 ×${sharpPhyDamMult.toFixed(2)}`;
-        if (getElement('sharpElemVal')) getElement('sharpElemVal').textContent = `속성 보정 ×${sharpElemDamMult.toFixed(2)}`;
+        if (getElement('sharpRawVal')) getElement('sharpRawVal').textContent = `물리 보정 ×${phy_dam_mult.toFixed(2)}`;
+        if (getElement('sharpElemVal')) getElement('sharpElemVal').textContent = `속성 보정 ×${elem_dam_mult.toFixed(2)}`;
 
         // 기본 스탯 표시 갱신
         if (getElement('basicRawVal1')) getElement('basicRawVal1').textContent = `공격력 ${weapon_atk}`;
         if (getElement('basicElemVal1')) getElement('basicElemVal1').textContent = `속성치 ${weapon_elem}`;
         if (getElement('baseAffinityValDisplay')) getElement('baseAffinityValDisplay').textContent = `회심률 ${baseAff >= 0 ? '+' : ''}${baseAff}%`;
 
+        // 공격력 / 속성치 누적 변수
+        let atk_add = 0, atk_mult = 1, elem_add = 0, elem_mult = 1;
+
         // 무기 강화(자체 버프) 합산
-        let buff_atk_add = 0, buff_atk_mult = 1, buff_elem_mult = 1, buff_phy_dam_mult = 1, buff_elem_dam_mult = 1;
         const buffCfg = DB.weaponBuffs.weapons[wType];
         if (buffCfg) {
             const opt = buffCfg.options.find(o => o.value === STATE.weaponBuff.value) || buffCfg.options[0];
             const up = STATE.weaponBuff.uptime / 100;
-            buff_atk_add = (opt.atk_add || 0) * up;
-            buff_atk_mult = 1 + ((opt.atk_mult || 1) - 1) * up;
-            buff_elem_mult = 1 + ((opt.elem_mult || 1) - 1) * up;
-            buff_phy_dam_mult = 1 + ((opt.phy_dam_mult || 1) - 1) * up;
-            buff_elem_dam_mult = 1 + ((opt.elem_dam_mult || 1) - 1) * up;
+            atk_add += (opt.atk_add || 0) * up;
+            atk_mult *= 1 + ((opt.atk_mult || 1) - 1) * up;
+            elem_mult *= 1 + ((opt.elem_mult || 1) - 1) * up;
+            phy_dam_mult *= 1 + ((opt.phy_dam_mult || 1) - 1) * up;
+            elem_dam_mult *= 1 + ((opt.elem_dam_mult || 1) - 1) * up;
 
             const v1El = getElement('weaponBuffVal1');
             const v2El = getElement('weaponBuffVal2');
@@ -4000,19 +4002,18 @@
         // 헤비보우건 통상 모드 특화형 / 활 병
         if (wType === 'HBG') {
             const spec = DB.weaponBuffs.hbgNormalSpec[STATE.weaponBuff.bgNormalSpec] || DB.weaponBuffs.hbgNormalSpec[0];
-            buff_phy_dam_mult *= spec.phy_dam_mult;
+            phy_dam_mult *= spec.phy_dam_mult;
             if (getElement('bgNormalSpecVal1')) getElement('bgNormalSpecVal1').textContent = `물리 보정 ×${spec.phy_dam_mult.toFixed(2)}`;
         }
         if (isBow) {
             const coat = DB.weaponBuffs.bowCoating[STATE.weaponBuff.bowCoating] || DB.weaponBuffs.bowCoating.none;
             const up = STATE.weaponBuff.bowCoatingUptime / 100;
-            buff_phy_dam_mult *= (1 + (coat.phy_dam_mult - 1) * up);
+            phy_dam_mult *= (1 + (coat.phy_dam_mult - 1) * up);
             if (getElement('bowCoatingVal1')) getElement('bowCoatingVal1').textContent = `물리 보정 ×${coat.phy_dam_mult.toFixed(2)}`;
         }
 
         // 스킬 합산
-        let skill_atk_add = 0, skill_atk_mult = 1, skillAff = 0, skill_elem_add = 0, skill_elem_mult = 1;
-        let skill_phy_dam_mult = 1, skill_elem_dam_mult = 1;
+        let skillAff = 0;
         let critBaseMult = 1.25;
         let critElemBaseMult = 1.00;
         const critMode = STATE.context.critEnabled;
@@ -4029,13 +4030,13 @@
             const st = appState.itemStates[item.id];
             const eff = resolveSkillEffect(item, st, wType, restrictCtx);
 
-            skill_atk_add += eff.atk_add;
-            skill_atk_mult *= eff.atk_mult;
+            atk_add += eff.atk_add;
+            atk_mult *= eff.atk_mult;
             skillAff += eff.aff;
-            skill_elem_add += eff.elem_add;
-            skill_elem_mult *= eff.elem_mult;
-            skill_phy_dam_mult *= eff.phy_dam_mult;
-            skill_elem_dam_mult *= eff.elem_dam_mult;
+            elem_add += eff.elem_add;
+            elem_mult *= eff.elem_mult;
+            phy_dam_mult *= eff.phy_dam_mult;
+            elem_dam_mult *= eff.elem_dam_mult;
             if (eff.critMult > 0) critBaseMult = Math.max(critBaseMult, eff.critMult);
             if (eff.critElemMult > 0) critElemBaseMult = Math.max(critElemBaseMult, eff.critElemMult);
 
@@ -4066,19 +4067,11 @@
         });
 
         // 최종 공격력 / 속성치 / 회심률
-        const atk_mult = buff_atk_mult * skill_atk_mult;
-        const atk_add = buff_atk_add + skill_atk_add;
         const total_atk = weapon_atk * atk_mult + atk_add;
-
-        const elem_mult = buff_elem_mult * skill_elem_mult;
-        const elem_add = skill_elem_add;
         const total_elem = weapon_elem > 0 ? (weapon_elem * elem_mult + elem_add) : 0;
 
         const rawTotalAff = baseAff + skillAff;
         const cappedAff = Math.max(-100, Math.min(100, rawTotalAff));
-
-        const phy_dam_mult = sharpPhyDamMult * buff_phy_dam_mult * skill_phy_dam_mult;
-        const elem_dam_mult = sharpElemDamMult * buff_elem_dam_mult * skill_elem_dam_mult;
 
         // 모션 배율 및 육질
         let phy_mv = STATE.context.phy_mv;
