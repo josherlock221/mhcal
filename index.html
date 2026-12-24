@@ -1519,7 +1519,7 @@
         const motionSelect = getElement('motionPresetSelect');
         if (motionSelect) {
             const prevId = motionSelect.value;
-            motionSelect.innerHTML = `<option value="manual">직접 입력 (수동)</option>` +
+            motionSelect.innerHTML = `<option value="manual">직접 입력</option>` +
                 glMotions.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.raw} / 불 ${m.fireElem})</option>`).join('');
             motionSelect.value = (prevId && (prevId === 'manual' || glMotions.some(m => m.id === prevId))) ? prevId : (glMotions[0]?.id || 'manual');
         }
@@ -1598,6 +1598,21 @@
         'seriesBindCounter', 'seriesBattleCry', 'mealWhimsy', 'mealSwimmer',
         'mealBulwark', 'mealHeroics', 'mealRest', 'synergyProgram',
         'slickedBlade', 'resonanceMelee', 'seriesResonanceRange', 'groupFortify'
+    ]);
+
+    // 업타임 입력칸을 숨기고 상시(100%)로 고정할 스킬 ID 목록
+    const ALWAYS_ON_SKILL_IDS = new Set([
+        'attackBoost',        // 공격
+        'elemResistanceConv', // 내성 변환
+        'bludgeoner',         // 둔기 사용
+        'elementAttack',      // 속성 공격 강화
+        'superCrit',          // 슈퍼회심
+        'critElement',        // 회심격[속성]
+        'criticalEye',        // 간파
+        'demondrug',          // 귀인약
+        'mealBuff',           // 식사
+        'powerCharm',         // 힘의 부적
+        'seriesEarthGrace'    // 은총
     ]);
 
     const DEFAULT_GAME_DB = {
@@ -2634,6 +2649,9 @@
                 if (normalizedRules.some(r => r.critOnly)) skill.critOnly = true;
                 const noteSample = normalizedRules.find(r => r.note)?.note;
                 if (noteSample) skill.note = noteSample;
+                if (ALWAYS_ON_SKILL_IDS.has(skill.id)) {
+                    skill.defaultUptime = null;
+                }
                 patchedCount++;
             });
         }
@@ -3142,7 +3160,7 @@
     function populateMonsterSelect(selectedMonster = '', selectedPart = '', selectedState = '', preserveManual = false) {
         const mSelect = getElement(MONSTER_DOM.monsterSelect);
         if (!mSelect) return;
-        mSelect.innerHTML = `<option value="">직접 입력 (수동)</option>` +
+        mSelect.innerHTML = `<option value="">직접 입력</option>` +
             MONSTER_PRESETS.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
         const validMonster = MONSTER_PRESETS.some(m => m.name === selectedMonster) ? selectedMonster : '';
         mSelect.value = validMonster;
@@ -3496,7 +3514,7 @@
         if (wPresetEl) {
             const list = appState.gameDB.weapons.filter(w => w.type === wType);
             const prev = wPresetEl.value;
-            wPresetEl.innerHTML = `<option value="manual">직접 입력 (수동)</option>` +
+            wPresetEl.innerHTML = `<option value="manual">직접 입력</option>` +
                 list.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join('');
             wPresetEl.value = list.some(w => w.id === prev) ? prev : (list[0]?.id || 'manual');
             applyWeaponPreset(false);
@@ -3516,7 +3534,7 @@
             if (mPresetEl) {
                 const mList = appState.gameDB.motions.filter(m => m.type === wType);
                 const prevM = mPresetEl.value;
-                mPresetEl.innerHTML = `<option value="manual">직접 입력 (수동)</option>` +
+                mPresetEl.innerHTML = `<option value="manual">직접 입력</option>` +
                     mList.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.raw}% / 속성 ×${m.elem})</option>`).join('');
                 mPresetEl.value = mList.some(m => m.id === prevM) ? prevM : (mList[0]?.id || 'manual');
                 applyMotionPreset(false);
@@ -3792,8 +3810,6 @@
         eff.physDmgMult = 1 + (physDmgMult - 1) * uptime;
         eff.elemDmgMult = 1 + (elemDmgMult - 1) * uptime;
         eff.aff = aff * uptime;
-        eff.critMult = critMult > 0 ? 1.25 + (critMult - 1.25) * uptime : 0;
-        eff.critElemMult = critElemMult > 0 ? 1.00 + (critElemMult - 1.00) * uptime : 0;
 
         if (atkMult !== 1) eff.displayLines.push(`공격력 ×${atkMult.toFixed(2)}`);
         if (atkAdd !== 0) eff.displayLines.push(`공격력 ${atkAdd > 0 ? '+' : ''}${atkAdd}`);
@@ -3802,8 +3818,6 @@
         if (physDmgMult !== 1) eff.displayLines.push(`물리 대미지 ×${physDmgMult.toFixed(2)}`);
         if (elemDmgMult !== 1) eff.displayLines.push(`속성 대미지 ×${elemDmgMult.toFixed(2)}`);
         if (aff !== 0) eff.displayLines.push(`회심률 ${aff > 0 ? '+' : ''}${aff}%`);
-        if (critMult > 0) eff.displayLines.push(`회심 ×${critMult.toFixed(2)}`);
-        if (critElemMult > 0) eff.displayLines.push(`속성회심 ×${critElemMult.toFixed(2)}`);
 
         return eff;
     }
