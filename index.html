@@ -1438,63 +1438,25 @@
     const GL_SHELL_TYPE_LABELS = { normal: '일반형', wide: '확산형', long: '방사형' };
     const GL_SHELL_POWER_LABELS = { slightly_weak: '조금 약함', normal: '보통', slightly_strong: '조금 강함', strong: '강함' };
 
-    const GL_SHELL_MOTION_TABLE = {
-        normal: {
-            slightly_weak: [
-                { id: 'GL_sh_1', name: '포격', raw: 7, fireElem: 60 }, { id: 'GL_sh_2', name: '모으기 포격', raw: 12.6, fireElem: 60 },
-                { id: 'GL_sh_3', name: '풀버스트', raw: 9.8, fireElem: 60 }, { id: 'GL_sh_4', name: '용항 풀버스트', raw: 8.75, fireElem: 60 },
-                { id: 'GL_sh_5', name: '용격포', raw: 39, fireElem: 220 }, { id: 'GL_sh_6', name: '용항포', raw: 23, fireElem: 190 }
-            ],
-            normal: [
-                { id: 'GL_sh_1', name: '포격', raw: 8, fireElem: 70 }, { id: 'GL_sh_2', name: '모으기 포격', raw: 14.4, fireElem: 70 },
-                { id: 'GL_sh_3', name: '풀버스트', raw: 11.2, fireElem: 70 }, { id: 'GL_sh_4', name: '용항 풀버스트', raw: 10, fireElem: 70 },
-                { id: 'GL_sh_5', name: '용격포', raw: 43, fireElem: 240 }, { id: 'GL_sh_6', name: '용항포', raw: 25, fireElem: 210 }
-            ],
-            slightly_strong: [
-                { id: 'GL_sh_1', name: '포격', raw: 9, fireElem: 80 }, { id: 'GL_sh_2', name: '모으기 포격', raw: 16.2, fireElem: 80 },
-                { id: 'GL_sh_3', name: '풀버스트', raw: 12.6, fireElem: 80 }, { id: 'GL_sh_4', name: '용항 풀버스트', raw: 11.25, fireElem: 80 },
-                { id: 'GL_sh_5', name: '용격포', raw: 47, fireElem: 260 }, { id: 'GL_sh_6', name: '용항포', raw: 28, fireElem: 230 }
-            ]
-        },
-        wide: {
-            normal: [
-                { id: 'GL_sh_1', name: '포격', raw: 19, fireElem: 100 }, { id: 'GL_sh_2', name: '모으기 포격', raw: 34.2, fireElem: 100 },
-                { id: 'GL_sh_3', name: '풀버스트', raw: 25.65, fireElem: 100 }, { id: 'GL_sh_4', name: '용항 풀버스트', raw: 19.95, fireElem: 100 },
-                { id: 'GL_sh_5', name: '용격포', raw: 50, fireElem: 260 }, { id: 'GL_sh_6', name: '용항포', raw: 25, fireElem: 210 }
-            ],
-            slightly_strong: [
-                { id: 'GL_sh_1', name: '포격', raw: 21, fireElem: 110 }, { id: 'GL_sh_2', name: '모으기 포격', raw: 37.8, fireElem: 110 },
-                { id: 'GL_sh_3', name: '풀버스트', raw: 28.35, fireElem: 110 }, { id: 'GL_sh_4', name: '용항 풀버스트', raw: 22.05, fireElem: 110 },
-                { id: 'GL_sh_5', name: '용격포', raw: 55, fireElem: 290 }, { id: 'GL_sh_6', name: '용항포', raw: 27, fireElem: 230 }
-            ],
-            strong: [
-                { id: 'GL_sh_1', name: '포격', raw: 23, fireElem: 120 }, { id: 'GL_sh_2', name: '모으기 포격', raw: 41.4, fireElem: 120 },
-                { id: 'GL_sh_3', name: '풀버스트', raw: 31.05, fireElem: 120 }, { id: 'GL_sh_4', name: '용항 풀버스트', raw: 24.15, fireElem: 120 },
-                { id: 'GL_sh_5', name: '용격포', raw: 60, fireElem: 320 }, { id: 'GL_sh_6', name: '용항포', raw: 30, fireElem: 250 }
-            ]
-        },
-        long: {
-            normal: [
-                { id: 'GL_sh_1', name: '포격', raw: 11, fireElem: 150 }, { id: 'GL_sh_2', name: '모으기 포격', raw: 19.8, fireElem: 150 },
-                { id: 'GL_sh_3', name: '풀버스트', raw: 15.4, fireElem: 150 }, { id: 'GL_sh_4', name: '용항 풀버스트', raw: 12.65, fireElem: 150 },
-                { id: 'GL_sh_5', name: '용격포', raw: 43, fireElem: 240 }, { id: 'GL_sh_6', name: '용항포', raw: 37, fireElem: 210 }
-            ],
-            slightly_strong: [
-                { id: 'GL_sh_1', name: '포격', raw: 13, fireElem: 180 }, { id: 'GL_sh_2', name: '모으기 포격', raw: 23.4, fireElem: 180 },
-                { id: 'GL_sh_3', name: '풀버스트', raw: 18.2, fireElem: 180 }, { id: 'GL_sh_4', name: '용항 풀버스트', raw: 14.95, fireElem: 180 },
-                { id: 'GL_sh_5', name: '용격포', raw: 47, fireElem: 260 }, { id: 'GL_sh_6', name: '용항포', raw: 42, fireElem: 250 }
-            ]
-        }
-    };
+    let GL_SHELL_MOTION_TABLE = {};
 
     function getGunlanceShellMotions(shellType = 'normal', shellPower = 'normal') {
-        const powersObj = GL_SHELL_MOTION_TABLE[shellType] || GL_SHELL_MOTION_TABLE.normal;
+        const powersObj = GL_SHELL_MOTION_TABLE[shellType] || GL_SHELL_MOTION_TABLE.normal || {};
         const validPowers = Object.keys(powersObj);
+        if (validPowers.length === 0) return [];
         const resolvedPower = validPowers.includes(shellPower)
             ? shellPower
             : (validPowers.includes('normal') ? 'normal' : validPowers[0]);
         return (powersObj[resolvedPower] || []).map(m => ({
-            id: m.id, type: 'GL', name: m.name, raw: m.raw, elem: 1.0, fireElem: m.fireElem, hits: 1
+            id: m.id,
+            type: 'GL',
+            name: m.name,
+            raw: m.raw,
+            elem: 1.0,
+            fireElem: m.fireElem,
+            elemType: m.elemType || 'fire',
+            hits: m.hits || 1,
+            ignorePhyHz: m.ignorePhyHz ?? true
         }));
     }
 
@@ -1502,11 +1464,22 @@
         const typeEl = getElement('glShellType');
         const powerEl = getElement('glShellPower');
         if (!typeEl || !powerEl) return [];
-        const shellType = typeEl.value || 'normal';
-        const powersObj = GL_SHELL_MOTION_TABLE[shellType] || GL_SHELL_MOTION_TABLE.normal;
+        const validTypes = Object.keys(GL_SHELL_MOTION_TABLE);
+        if (validTypes.length === 0) {
+            powerEl.innerHTML = `<option value="">데이터 없음</option>`;
+            const val1El = getElement('glShellVal1');
+            if (val1El) val1El.textContent = 'CSV 미로드';
+            return [];
+        }
+        const prevType = typeEl.value;
+        typeEl.innerHTML = validTypes.map(key => `<option value="${escapeHtml(key)}">${escapeHtml(GL_SHELL_TYPE_LABELS[key] || key)}</option>`).join('');
+        typeEl.value = validTypes.includes(prevType) ? prevType : validTypes[0];
+
+        const shellType = typeEl.value;
+        const powersObj = GL_SHELL_MOTION_TABLE[shellType] || {};
         const validPowers = Object.keys(powersObj);
         const prevPower = powerEl.value;
-        powerEl.innerHTML = validPowers.map(key => `<option value="${key}">${GL_SHELL_POWER_LABELS[key]}</option>`).join('');
+        powerEl.innerHTML = validPowers.map(key => `<option value="${escapeHtml(key)}">${escapeHtml(GL_SHELL_POWER_LABELS[key] || key)}</option>`).join('');
         powerEl.value = validPowers.includes(prevPower) ? prevPower : (validPowers.includes('normal') ? 'normal' : validPowers[0]);
         const val1El = getElement('glShellVal1');
         if (val1El) val1El.textContent = `${GL_SHELL_TYPE_LABELS[shellType] || shellType} · ${GL_SHELL_POWER_LABELS[powerEl.value] || powerEl.value}`;
@@ -1878,7 +1851,8 @@
         monsters: `${DATA_DIR}/monsters.csv`,
         skills: `${DATA_DIR}/skills.csv`,
         weaponMechanics: `${DATA_DIR}/weapon_mechanics.csv`,
-        weaponSkills: `${DATA_DIR}/weapon_skills.csv`
+        weaponSkills: `${DATA_DIR}/weapon_skills.csv`,
+        glShell: `${DATA_DIR}/gl_shell.csv`
     };
     const MONSTER_CSV_URL = DATA_CSV_URLS.monsters;
 
@@ -1891,7 +1865,8 @@
         skills: { source: 'empty', count: 0, error: '', initialized: false },
         monsters: { source: 'empty', count: 0, error: '', initialized: false },
         weaponMechanics: { source: 'reserved', count: 0, error: '', initialized: false },
-        weaponSkills: { source: 'empty', count: 0, error: '', initialized: false }
+        weaponSkills: { source: 'empty', count: 0, error: '', initialized: false },
+        glShell: { source: 'empty', count: 0, error: '', initialized: false }
     };
     const monsterDataMeta = externalDataMeta.monsters;
 
@@ -1949,7 +1924,8 @@
             { key: 'skills', label: '스킬', url: DATA_CSV_URLS.skills, unit: '개' },
             { key: 'monsters', label: '육질', url: DATA_CSV_URLS.monsters, unit: '종' },
             { key: 'weaponSkills', label: '무기스킬', url: DATA_CSV_URLS.weaponSkills, unit: '건' },
-            { key: 'weaponMechanics', label: '무기강화', url: DATA_CSV_URLS.weaponMechanics, unit: '종' }
+            { key: 'weaponMechanics', label: '무기강화', url: DATA_CSV_URLS.weaponMechanics, unit: '종' },
+            { key: 'glShell', label: '건랜스포격', url: DATA_CSV_URLS.glShell, unit: '건' }
         ];
         const loadedCount = targets.filter(t => externalDataMeta[t.key]?.source === 'csv' || externalDataMeta[t.key]?.source === 'loader').length;
         const summaryLines = targets.map(t => {
@@ -2953,22 +2929,119 @@
         return true;
     }
 
+    // ------------------------------------------------------------------
+    // [3-C] 건랜스 포격 CSV (./data/gl_shell.csv) 파싱 및 로드
+    // ------------------------------------------------------------------
+    function parseGlShellCsvText(csvText) {
+        const lines = splitCsvLines(csvText);
+        if (lines.length === 0) return { table: {}, typeLabels: {}, powerLabels: {}, count: 0 };
+
+        const firstCols = parseCsvLine(lines[0]);
+        const headerAlias = {
+            id:             ['id'],
+            shellType:      ['shelltype'],
+            shellTypeName:  ['shelltypename'],
+            shellPower:     ['shellpower'],
+            shellPowerName: ['shellpowername'],
+            motionName:     ['motionname'],
+            phyMv:          ['phymv'],
+            elemType:       ['elemtype'],
+            elemVal:        ['elemval'],
+            hits:           ['hits'],
+            ignorePhyHz:    ['ignorephyhz']
+        };
+        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
+        if (!hasHeader || colIdx.shellType === undefined || colIdx.shellPower === undefined) {
+            return { table: {}, typeLabels: {}, powerLabels: {}, count: 0 };
+        }
+
+        const table = {};
+        const typeLabels = {};
+        const powerLabels = {};
+        let count = 0;
+
+        for (let r = 1; r < lines.length; r++) {
+            const cols = parseCsvLine(lines[r]);
+            const sType = String(cols[colIdx.shellType] || '').trim();
+            const sPower = String(cols[colIdx.shellPower] || '').trim();
+            if (!sType || !sPower) continue;
+
+            if (colIdx.shellTypeName !== undefined && cols[colIdx.shellTypeName]) {
+                typeLabels[sType] = String(cols[colIdx.shellTypeName]).trim();
+            }
+            if (colIdx.shellPowerName !== undefined && cols[colIdx.shellPowerName]) {
+                powerLabels[sPower] = String(cols[colIdx.shellPowerName]).trim();
+            }
+
+            if (!table[sType]) table[sType] = {};
+            if (!table[sType][sPower]) table[sType][sPower] = [];
+
+            table[sType][sPower].push({
+                id: colIdx.id !== undefined ? String(cols[colIdx.id] || '').trim() : `GL_sh_${count + 1}`,
+                name: colIdx.motionName !== undefined ? String(cols[colIdx.motionName] || '').trim() : '',
+                raw: colIdx.phyMv !== undefined ? (parseCsvNumber(cols[colIdx.phyMv], 0) ?? 0) : 0,
+                elemType: colIdx.elemType !== undefined ? (String(cols[colIdx.elemType] || '').trim() || 'fire') : 'fire',
+                fireElem: colIdx.elemVal !== undefined ? (parseCsvNumber(cols[colIdx.elemVal], 0) ?? 0) : 0,
+                hits: colIdx.hits !== undefined ? (parseCsvNumber(cols[colIdx.hits], 1) ?? 1) : 1,
+                ignorePhyHz: colIdx.ignorePhyHz !== undefined ? Boolean(parseCsvNumber(cols[colIdx.ignorePhyHz], 1)) : true
+            });
+            count++;
+        }
+        return { table, typeLabels, powerLabels, count };
+    }
+
+    async function loadGlShellCsv(forceReload = false) {
+        const meta = externalDataMeta.glShell;
+        if (!forceReload && meta.initialized) return false;
+
+        const res = await fetchCsvText(DATA_CSV_URLS.glShell);
+        if (!res.ok) {
+            meta.source = 'empty';
+            meta.count = 0;
+            meta.error = res.reason || '로드 실패';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
+
+        const parsed = parseGlShellCsvText(res.text);
+        if (parsed.count === 0) {
+            meta.source = 'empty';
+            meta.count = 0;
+            meta.error = '파싱 결과 없음';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
+
+        GL_SHELL_MOTION_TABLE = parsed.table;
+        Object.assign(GL_SHELL_TYPE_LABELS, parsed.typeLabels);
+        Object.assign(GL_SHELL_POWER_LABELS, parsed.powerLabels);
+        meta.source = 'csv';
+        meta.count = parsed.count;
+        meta.error = '';
+        meta.initialized = true;
+        updateDataSourceStatusUI();
+        return true;
+    }
+
     // 모든 외부 CSV를 병렬 로드하고 UI를 1회 일괄 갱신
     async function reloadAllExternalData(isManual = false) {
         externalDataMeta.loading = true;
         updateDataSourceStatusUI();
         try {
-            const [skillUpdated, monsterUpdated, weaponSkillsUpdated, weaponMechanicsUpdated] = await Promise.all([
+            const [skillUpdated, monsterUpdated, weaponSkillsUpdated, weaponMechanicsUpdated, glShellUpdated] = await Promise.all([
                 loadSkillsData(true),
                 loadMonsterData(true),
                 loadWeaponSkillsCsv(true),
-                loadWeaponMechanicsCsv(true)
+                loadWeaponMechanicsCsv(true),
+                loadGlShellCsv(true)
             ]);
-            if (skillUpdated || weaponSkillsUpdated || weaponMechanicsUpdated) {
+            if (skillUpdated || weaponSkillsUpdated || weaponMechanicsUpdated || glShellUpdated) {
                 renderAllSectors();
                 refreshWeaponSpecificUI();
             }
-            if (skillUpdated || monsterUpdated || weaponSkillsUpdated || weaponMechanicsUpdated) {
+            if (skillUpdated || monsterUpdated || weaponSkillsUpdated || weaponMechanicsUpdated || glShellUpdated) {
                 calculateDamage();
             }
             if (isManual) {
@@ -2976,7 +3049,8 @@
                     externalDataMeta.skills.source === 'csv' ? '스킬' : null,
                     (externalDataMeta.monsters.source === 'csv' || externalDataMeta.monsters.source === 'loader') ? '육질' : null,
                     externalDataMeta.weaponSkills.source === 'csv' ? '무기스킬' : null,
-                    externalDataMeta.weaponMechanics.source === 'csv' ? '무기강화' : null
+                    externalDataMeta.weaponMechanics.source === 'csv' ? '무기강화' : null,
+                    externalDataMeta.glShell.source === 'csv' ? '건랜스포격' : null
                 ].filter(Boolean);
                 showToast(loaded.length > 0 ? `외부 CSV 동기화 완료 (${loaded.join(', ')})` : '로컬 환경이거나 CSV를 찾지 못해 내장 데이터를 유지합니다.');
             }
