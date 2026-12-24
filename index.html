@@ -817,15 +817,16 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
                 <div class="space-y-4">
+                    <!-- [구역 1] 무기 -->
                     <section class="sector-card">
                         <div class="sector-header px-3 py-2">
-                            <span class="text-xs font-extrabold text-mh-gold">기본 정보 & 격화</span>
+                            <span class="text-xs font-extrabold text-mh-gold">무기</span>
                         </div>
-                        <div class="p-3.5 space-y-3 text-xs">
+                        <div class="p-3.5 text-xs">
                             <div class="grid grid-cols-2 gap-2.5">
                                 <div class="space-y-1">
                                     <label for="artianWeaponType" class="text-[11px] font-bold text-mh-muted">무기 종류</label>
-                                    <select id="artianWeaponType" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
+                                    <select id="artianWeaponType" onchange="initArtianSelectors()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
                                         <option value="GS" selected>대검</option>
                                         <option value="LS">태도</option>
                                         <option value="SNS">한손검</option>
@@ -853,57 +854,68 @@
                                     </select>
                                 </div>
                             </div>
-
-                            <div class="space-y-1.5 pt-1 border-t border-mh-border/60">
-                                <div class="text-[11px] font-bold text-mh-muted">격화 타입</div>
-                                <div class="grid grid-cols-3 gap-2">
-                                    <label class="flex items-center justify-center gap-1.5 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                        <input type="radio" name="artianAwakening" value="atk" checked onchange="updateArtianPreview()" class="accent-amber-600">
-                                        <span>공격 격화</span>
-                                    </label>
-                                    <label class="flex items-center justify-center gap-1.5 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                        <input type="radio" name="artianAwakening" value="elem" onchange="updateArtianPreview()" class="accent-amber-600">
-                                        <span>속성 격화</span>
-                                    </label>
-                                    <label class="flex items-center justify-center gap-1.5 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                        <input type="radio" name="artianAwakening" value="aff" onchange="updateArtianPreview()" class="accent-amber-600">
-                                        <span>회심 격화</span>
-                                    </label>
-                                </div>
-                            </div>
                         </div>
                     </section>
 
+                    <!-- [구역 2] 생산 보너스 -->
                     <section class="sector-card">
                         <div class="sector-header px-3 py-2">
-                            <span class="text-xs font-extrabold text-mh-gold">생산 파츠 (3슬롯)</span>
+                            <span class="text-xs font-extrabold text-mh-gold">생산 보너스 (3슬롯)</span>
                         </div>
                         <div class="p-3.5 space-y-2.5 text-xs">
                             <div class="grid grid-cols-[64px_1fr] items-center gap-2">
                                 <span class="font-bold text-slate-700">파츠 1</span>
                                 <select id="artianPart1" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
-                                    <option value="atk" selected>공격력 증강 (+5)</option>
+                                    <option value="atk" selected>공격력 증가 (+5)</option>
                                     <option value="aff">회심률 증강 (+5%)</option>
                                 </select>
                             </div>
                             <div class="grid grid-cols-[64px_1fr] items-center gap-2">
                                 <span class="font-bold text-slate-700">파츠 2</span>
                                 <select id="artianPart2" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
-                                    <option value="atk" selected>공격력 증강 (+5)</option>
+                                    <option value="atk" selected>공격력 증가 (+5)</option>
                                     <option value="aff">회심률 증강 (+5%)</option>
                                 </select>
                             </div>
                             <div class="grid grid-cols-[64px_1fr] items-center gap-2">
                                 <span class="font-bold text-slate-700">파츠 3</span>
                                 <select id="artianPart3" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
-                                    <option value="atk" selected>공격력 증강 (+5)</option>
+                                    <option value="atk" selected>공격력 증가 (+5)</option>
                                     <option value="aff">회심률 증강 (+5%)</option>
                                 </select>
                             </div>
                         </div>
                     </section>
+
+                    <!-- [구역 3] 격화 -->
+                    <section class="sector-card">
+                        <div class="sector-header px-3 py-2">
+                            <span class="text-xs font-extrabold text-mh-gold">격화</span>
+                        </div>
+                        <div class="p-3.5 text-xs">
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
+                                    <input type="radio" name="artianAwakening" value="normal" checked onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <span>기본</span>
+                                </label>
+                                <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
+                                    <input type="radio" name="artianAwakening" value="atk" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <span>공격</span>
+                                </label>
+                                <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
+                                    <input type="radio" name="artianAwakening" value="elem" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <span>속성</span>
+                                </label>
+                                <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
+                                    <input type="radio" name="artianAwakening" value="aff" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <span>회심</span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
                 </div>
 
+                <!-- [구역 4] 복원 보너스 -->
                 <section class="sector-card">
                     <div class="sector-header px-3 py-2">
                         <span class="text-xs font-extrabold text-mh-gold">복원 보너스 (5슬롯)</span>
@@ -911,27 +923,27 @@
                     <div class="p-3.5 space-y-2.5 text-xs">
                         <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
                             <span class="font-bold text-slate-700">슬롯 1</span>
-                            <select id="artianReinforce1" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
+                            <select id="artianReinforce1" onchange="onArtianReinforceTypeChange(1)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
                             <select id="artianReinforceLv1" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
                         </div>
                         <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
                             <span class="font-bold text-slate-700">슬롯 2</span>
-                            <select id="artianReinforce2" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
+                            <select id="artianReinforce2" onchange="onArtianReinforceTypeChange(2)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
                             <select id="artianReinforceLv2" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
                         </div>
                         <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
                             <span class="font-bold text-slate-700">슬롯 3</span>
-                            <select id="artianReinforce3" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
+                            <select id="artianReinforce3" onchange="onArtianReinforceTypeChange(3)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
                             <select id="artianReinforceLv3" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
                         </div>
                         <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
                             <span class="font-bold text-slate-700">슬롯 4</span>
-                            <select id="artianReinforce4" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
+                            <select id="artianReinforce4" onchange="onArtianReinforceTypeChange(4)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
                             <select id="artianReinforceLv4" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
                         </div>
                         <div class="grid grid-cols-[54px_1fr_72px] items-center gap-2">
                             <span class="font-bold text-slate-700">슬롯 5</span>
-                            <select id="artianReinforce5" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
+                            <select id="artianReinforce5" onchange="onArtianReinforceTypeChange(5)" class="w-full bg-white border border-mh-border text-slate-800 font-semibold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"></select>
                             <select id="artianReinforceLv5" onchange="updateArtianPreview()" class="w-full bg-white border border-mh-border text-slate-900 font-bold rounded-lg px-2 py-1.5 text-center outline-none cursor-pointer"></select>
                         </div>
                     </div>
@@ -964,12 +976,16 @@
 
                     <div class="bg-slate-50 border border-mh-border rounded-lg p-3 space-y-1.5 text-[11px]">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-mh-muted font-bold shrink-0">격화</span>
-                            <span id="artianAwakeningBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
+                            <span class="text-mh-muted font-bold shrink-0">기본</span>
+                            <span id="artianBaseBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-mh-muted font-bold shrink-0">생산 파츠</span>
+                            <span class="text-mh-muted font-bold shrink-0">생산 보너스</span>
                             <span id="artianCraftBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-mh-muted font-bold shrink-0">격화</span>
+                            <span id="artianAwakeningBreakdown" class="font-mono font-semibold text-slate-800 text-right">-</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-mh-muted font-bold shrink-0">복원 보너스</span>
@@ -4358,14 +4374,36 @@
         updateArtianPreview();
     }
 
+    function onArtianReinforceTypeChange(slot) {
+        const wType = getElement('artianWeaponType')?.value || 'GS';
+        const typeSel = getElement(`artianReinforce${slot}`);
+        const lvSel = getElement(`artianReinforceLv${slot}`);
+        if (!typeSel || !lvSel) return;
+
+        const rId = typeSel.value;
+        const levels = ARTIAN_DB.reinforcements
+            .filter(r => r.id === rId && (r.weapons === null || r.weapons.includes(wType)))
+            .map(r => r.level);
+
+        if (levels.length > 0) {
+            const prevLv = lvSel.value;
+            lvSel.innerHTML = levels.map(lv => `<option value="${escapeHtml(lv)}">${escapeHtml(lv)}</option>`).join('');
+            lvSel.value = levels.includes(prevLv) ? prevLv : levels[levels.length - 1];
+        } else {
+            lvSel.innerHTML = `<option value="1">1</option>`;
+        }
+        updateArtianPreview();
+    }
+
     function computeArtianStats() {
         const wType = getElement('artianWeaponType')?.value || 'GS';
         const elemType = getElement('artianElementType')?.value || 'fire';
-        const awakening = document.querySelector('input[name="artianAwakening"]:checked')?.value || 'atk';
+        const awakening = document.querySelector('input[name="artianAwakening"]:checked')?.value || 'normal';
         const focusMap = { atk: 'attack', elem: 'element', aff: 'affinity', normal: 'normal' };
-        const focusKey = focusMap[awakening] || 'attack';
+        const focusKey = focusMap[awakening] || 'normal';
 
-        const focusEntry = ARTIAN_DB.focus?.[wType]?.[focusKey] || ARTIAN_DB.focus?.[wType]?.normal;
+        const normalEntry = ARTIAN_DB.focus?.[wType]?.normal;
+        const focusEntry = ARTIAN_DB.focus?.[wType]?.[focusKey] || normalEntry;
         let weapon_atk = focusEntry ? focusEntry.weapon_atk : 190;
         let weapon_elem = focusEntry ? focusEntry.weapon_elem : 250;
         let aff = focusEntry ? focusEntry.aff : 5;
@@ -4403,7 +4441,8 @@
         if (rSharp) tagParts.push(`예${rSharp}`);
         if (rAmmo) tagParts.push(`장${rAmmo}`);
 
-        return { wType, elemType, awakening, weapon_atk, weapon_elem, aff, sharp, partAtk, partAff, tag: tagParts.join('') || '기본' };
+        const awakeningLabel = focusKey === 'normal' ? '기본' : (focusKey === 'attack' ? '공격 격화' : (focusKey === 'element' ? '속성 격화' : '회심 격화'));
+        return { wType, elemType, awakening, awakeningLabel, normalEntry, focusEntry, weapon_atk, weapon_elem, aff, sharp, partAtk, partAff, tag: tagParts.join('') || '기본' };
     }
 
     function updateArtianPreview() {
@@ -4414,8 +4453,12 @@
         if (getElement('artianResultElem')) getElement('artianResultElem').textContent = String(st.weapon_elem);
         if (getElement('artianResultAff')) getElement('artianResultAff').textContent = `${st.aff}%`;
         if (getElement('artianResultSharp')) getElement('artianResultSharp').textContent = SHARPNESS_DATA[st.sharp]?.name || '하양';
-        if (getElement('artianAwakeningBreakdown')) getElement('artianAwakeningBreakdown').textContent = st.awakening === 'atk' ? '공격 +10 / 회심 -5%' : (st.awakening === 'elem' ? '속성 +40' : '회심 +10%');
+        if (getElement('artianBaseBreakdown')) {
+            const base = st.normalEntry || { weapon_atk: 190, weapon_elem: 0, aff: 5 };
+            getElement('artianBaseBreakdown').textContent = `공 ${base.weapon_atk} / 속 ${base.weapon_elem} / 회 ${base.aff}%`;
+        }
         if (getElement('artianCraftBreakdown')) getElement('artianCraftBreakdown').textContent = `공격 ${st.partAtk} / 회심 ${st.partAff}`;
+        if (getElement('artianAwakeningBreakdown')) getElement('artianAwakeningBreakdown').textContent = st.awakeningLabel;
         if (getElement('artianReinforceBreakdown')) getElement('artianReinforceBreakdown').textContent = st.tag;
     }
 
@@ -4528,7 +4571,7 @@
         openShareModal, closeShareModal, copyShareField, importBuildFromJsonInput,
         openSavePresetModal, closeSavePresetModal, confirmSavePreset,
         applySettingPresetById, deleteSettingPreset,
-        updateArtianPreview, resetArtianConfig, applyArtianToCalculator, saveArtianAsWeaponPreset
+        initArtianSelectors, onArtianReinforceTypeChange, updateArtianPreview, resetArtianConfig, applyArtianToCalculator, saveArtianAsWeaponPreset
     });
 })()
 </script>
