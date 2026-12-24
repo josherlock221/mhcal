@@ -1135,16 +1135,16 @@
     const DB = {
         sharpness: {
             base: {
-                red: { name: '빨강', phy_dam_mult: 0.5, elem_dam_mult: 0.25, color: '#b91c1c', darkColor: '#f87171', selectCls: 'bg-red-50 border-red-300 text-red-700' },
-                orange: { name: '주황', phy_dam_mult: 0.75, elem_dam_mult: 0.5, color: '#c2410c', darkColor: '#fb923c', selectCls: 'bg-orange-50 border-orange-300 text-orange-700' },
-                yellow: { name: '노랑', phy_dam_mult: 1, elem_dam_mult: 0.75, color: '#92400e', darkColor: '#facc15', selectCls: 'bg-yellow-50 border-yellow-300 text-amber-800' },
-                green: { name: '초록', phy_dam_mult: 1.05, elem_dam_mult: 1, color: '#047857', darkColor: '#34d399', selectCls: 'bg-emerald-50 border-emerald-300 text-emerald-700' },
-                blue: { name: '파랑', phy_dam_mult: 1.2, elem_dam_mult: 1.0625, color: '#1d4ed8', darkColor: '#60a5fa', selectCls: 'bg-blue-50 border-blue-300 text-blue-700' },
-                white: { name: '하양', phy_dam_mult: 1.32, elem_dam_mult: 1.15, color: '#0f172a', darkColor: '#f8fafc', selectCls: 'bg-slate-100 border-slate-300 text-slate-900' },
-                purple: { name: '보라', phy_dam_mult: 1.39, elem_dam_mult: 1.25, color: '#7e22ce', darkColor: '#c084fc', selectCls: 'bg-purple-50 border-purple-300 text-purple-700' }
+                red: { name: '빨강', phy_dam_mult: 0.5, elem_dam_mult: 0.25, color: '#b91c1c', darkColor: '#f87171' },
+                orange: { name: '주황', phy_dam_mult: 0.75, elem_dam_mult: 0.5, color: '#c2410c', darkColor: '#fb923c' },
+                yellow: { name: '노랑', phy_dam_mult: 1, elem_dam_mult: 0.75, color: '#92400e', darkColor: '#facc15' },
+                green: { name: '초록', phy_dam_mult: 1.05, elem_dam_mult: 1, color: '#047857', darkColor: '#34d399' },
+                blue: { name: '파랑', phy_dam_mult: 1.2, elem_dam_mult: 1.0625, color: '#1d4ed8', darkColor: '#60a5fa' },
+                white: { name: '하양', phy_dam_mult: 1.32, elem_dam_mult: 1.15, color: '#0f172a', darkColor: '#f8fafc' },
+                purple: { name: '보라', phy_dam_mult: 1.39, elem_dam_mult: 1.25, color: '#7e22ce', darkColor: '#c084fc' }
             },
             special: {
-                bladescale_honing: { name: '칼날비늘 연마', phy_dam_mult: 1.4, elem_dam_mult: 1, color: '#92400e', darkColor: '#fbbf24', selectCls: 'bg-amber-50 border-amber-300 text-amber-800' }
+                bladescale_honing: { name: '칼날비늘 연마', phy_dam_mult: 1.4, elem_dam_mult: 1, color: '#92400e', darkColor: '#fbbf24' }
             }
         },
         weaponBuffs: {
@@ -1171,6 +1171,12 @@
         ice: { name: '얼음', selectCls: 'bg-sky-50 border-sky-300 text-sky-700' },
         dragon: { name: '용', selectCls: 'bg-purple-50 border-purple-300 text-purple-700' }
     };
+
+    function applyElementSelectStyle(el, elemKey, extraCls = '') {
+        if (!el) return;
+        const style = ELEMENT_STYLE_DATA[elemKey] || ELEMENT_STYLE_DATA.fire;
+        el.className = `${style.selectCls} ${extraCls}`.trim();
+    }
 
     const WEAPON_TYPE_NAMES = {
         GS: '대검', LS: '태도', SNS: '한손검', DB: '쌍검', HAM: '해머', HH: '수렵피리',
@@ -1416,35 +1422,17 @@
     ]);
 
     const DEFAULT_GAME_DB = {
-        weapons: [
-            { id: 'w_gs_1', type: 'GS', name: '기본 대검 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_ls_1', type: 'LS', name: '기본 태도 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_sns_1', type: 'SNS', name: '기본 한손검 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_db_1', type: 'DB', name: '기본 쌍검 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_ham_1', type: 'HAM', name: '기본 해머 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_hh_1', type: 'HH', name: '기본 수렵피리 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_lan_1', type: 'LAN', name: '기본 랜스 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_gl_1', type: 'GL', name: '기본 건랜스 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_sa_1', type: 'SA', name: '기본 슬래시액스 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_cb_1', type: 'CB', name: '기본 차지액스 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_ig_1', type: 'IG', name: '기본 조충곤 (아티어)', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 },
-            { id: 'w_lbg_1', type: 'LBG', name: '기본 라이트보우건', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 0 },
-            { id: 'w_hbg_1', type: 'HBG', name: '기본 헤비보우건', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 0 },
-            { id: 'w_bow_1', type: 'BOW', name: '기본 활', weapon_atk: 220, aff: 5, sharp: 'white', elemType: 'fire', weapon_elem: 300 }
-        ],
-        motions: [
-            { id: 'm_gs_1', type: 'GS', name: '참모아 베기 (강)', phy_mv: 264, elem_mv: 1.5, hits: 1 },
-            { id: 'm_gs_2', type: 'GS', name: '모아 베기 3단계', phy_mv: 110, elem_mv: 1.2, hits: 1 },
-            { id: 'm_ls_1', type: 'LS', name: '투구 깨기', phy_mv: 40, elem_mv: 0.7, hits: 1 },
-            { id: 'm_sns_1', type: 'SNS', name: '선회 베기', phy_mv: 36, elem_mv: 1.0, hits: 1 },
-            { id: 'm_db_1', type: 'DB', name: '귀인 난무', phy_mv: 24, elem_mv: 0.8, hits: 1 },
-            { id: 'm_ham_1', type: 'HAM', name: '혼신의 모아 찍기', phy_mv: 130, elem_mv: 1.2, hits: 1 },
-            { id: 'm_hh_1', type: 'HH', name: '향주파', phy_mv: 45, elem_mv: 1.0, hits: 1 },
-            { id: 'm_lan_1', type: 'LAN', name: '중단 찌르기', phy_mv: 28, elem_mv: 1.0, hits: 1 },
-            { id: 'm_sa_1', type: 'SA', name: '풀 릴리즈 슬래시', phy_mv: 120, elem_mv: 1.0, hits: 1 },
-            { id: 'm_cb_1', type: 'CB', name: '초고출력 속성 해방 베기', phy_mv: 90, elem_mv: 1.0, hits: 1 },
-            { id: 'm_ig_1', type: 'IG', name: '비천나선참', phy_mv: 65, elem_mv: 1.0, hits: 1 }
-        ],
+        weapons: Object.keys(WEAPON_TYPE_NAMES).map(type => ({
+            id: `w_${type.toLowerCase()}_1`,
+            type,
+            name: `기본 ${WEAPON_TYPE_NAMES[type]}`,
+            weapon_atk: 220,
+            aff: 5,
+            sharp: 'white',
+            elemType: 'fire',
+            weapon_elem: (type === 'LBG' || type === 'HBG') ? 0 : 300
+        })),
+        motions: [],
         skills: []
     };
 
@@ -1502,7 +1490,6 @@
         gameDB: null,
         itemStates: STATE.skills,
         hideAllNonMeta: false,
-        lastSharpKey: null,
         lastCalculatedResult: null,
         snapshots: { A: null, B: null },
         settingPresets: [],
@@ -1858,92 +1845,6 @@
         series: 'series', seriesskill: 'series', '시리즈': 'series', '시리즈스킬': 'series'
     };
 
-    const CSV_SKILL_ID_ALIAS = {
-        rapid_morph: 'rapidMorph',
-        attack_boost: 'attackBoost',
-        offensive_guard: 'offensiveGuard',
-        guun_posusu: 'roastedPoacher',
-        element_res_conversion: 'elemResistanceConv',
-        bludgeoner: 'bludgeoner',
-        charge_up: 'chargeUp',
-        punishing_draw: 'drawPowerWeapon',
-        flame_chef: 'flamingChef',
-        airborne: 'aerial',
-        rapid_fire_up: 'rapidFireUp',
-        element_attack: 'elementAttack',
-        minds_eye: 'mindsEye',
-        dark_arts: 'darknessWeapon',
-        charge_master: 'chargeMaster',
-        bladescale_loading: 'bladescaleLoading',
-        ammo_arrow_up: 'ammoArrowBoost',
-        ballistics: 'ballistics',
-        special_ammo_boost: 'specialAmmoBoost',
-        power_stone: 'powerstoneWeapon',
-        opening_shot: 'firstShot',
-        artillery: 'artillery',
-        tetrad_shot: 'tetradShotWeapon',
-        foray: 'forayArmor',
-        adrenaline_rush: 'adrenalineRush',
-        ambush: 'ambush',
-        agitator: 'agitator',
-        convert_element: 'convertElement',
-        element_absorption: 'elementAbsorption',
-        resentment: 'resentment',
-        counterstrike: 'counterstrike',
-        burst: 'burst',
-        yeonchan: 'riven',
-        peak_performance: 'peakPerformance',
-        heroics: 'disasterResponse',
-        coalescence: 'coalescence',
-        inspiration: 'groupInspire',
-        guts_tenacity: 'groupGuts',
-        breakthrough: 'groupBreakthrough',
-        fortify: 'groupFortify',
-        resonance_ranged: 'seriesResonanceRange',
-        reckless_feast: 'seriesRecklessTable',
-        seonjeon_hoeung: 'seriesThunderResponse',
-        bind_counter: 'seriesBindCounter',
-        dark_artifice: 'seriesDarkArtifice',
-        burst_boost: 'seriesBurstBoost',
-        grace: 'seriesEarthGrace',
-        war_cry: 'seriesBattleCry',
-        seregios_evasion: 'seriesSeregiosEvade',
-        black_eclipse: 'seriesBlackEclipse',
-        powerhouse: 'seriesPowerhouse',
-        critical_boost: 'superCrit',
-        critical_element: 'critElement',
-        critical_eye: 'criticalEye',
-        critical_draw: 'criticalDraw',
-        slicked_blade: 'slickedBlade',
-        linked_program: 'synergyProgram',
-        antivirus: 'antivirus',
-        weakness_exploit: 'weaknessExploit',
-        maximum_might: 'maximumMight',
-        latent_power: 'latentPower',
-        resonance_melee: 'resonanceMelee',
-        azure_bolt: 'azureBolt',
-        melody_affinity_up: 'melodyAffinityUp',
-        echo_bubble_affinity_up: 'echoBubbleAffinityUp',
-        frenzy_virus: 'frenzyOvercome',
-        might_seed: 'mightSeed',
-        demondrug: 'demondrug',
-        demon_powder: 'demonPowder',
-        mantle: 'mantleBuff',
-        melody_attack_up: 'melodyAttack',
-        melody_element_up: 'melodyElem',
-        echo_bubble_attack_up: 'echoBubble',
-        meal_attack: 'mealBuff',
-        meal_capricious: 'mealWhimsy',
-        meal_swimmer: 'mealSwimmer',
-        meal_forcing: 'mealBulwark',
-        meal_piping_hot: 'mealPipingHot',
-        meal_resting: 'mealRest',
-        palico_horn_might: 'palicoHorn',
-        mizutsune_red_bubble: 'mizutsuneRedBubble',
-        powercharm: 'powerCharm',
-        power_charm: 'powerCharm'
-    };
-
     function parseCsvWeaponList(raw) {
         const text = String(raw || '').trim();
         if (!text) return undefined;
@@ -2078,8 +1979,8 @@
             elem_mult:     ['elemmult'],
             elem_add:      ['elemadd'],
             aff:           ['affinitypct'],
-            phy_dam_mult:  ['phydammult', 'phydam'],
-            elem_dam_mult: ['elemdammult', 'elemdam'],
+            phy_dam_mult:  ['phydammult'],
+            elem_dam_mult: ['elemdammult'],
             elemAddReq:    ['elemaddreq'],
             sharpnessReq:  ['sharpnessreq'],
             ammoReq:       ['ammoreq'],
@@ -2148,13 +2049,10 @@
 
     function findSkillInCollection(list, idToken) {
         if (!idToken) return null;
-        const raw = String(idToken).trim();
-        const lower = raw.toLowerCase();
-        const mapped = CSV_SKILL_ID_ALIAS[lower] || '';
+        const lower = String(idToken).trim().toLowerCase();
         return list.find(s =>
             s.id.toLowerCase() === lower ||
-            (s.csvId && s.csvId.toLowerCase() === lower) ||
-            (mapped && s.id === mapped)
+            (s.csvId && s.csvId.toLowerCase() === lower)
         ) || null;
     }
 
@@ -2172,10 +2070,8 @@
 
         const matchSkill = (row) => {
             const rawLower = row.id ? row.id.toLowerCase() : '';
-            const aliasTarget = rawLower ? CSV_SKILL_ID_ALIAS[rawLower] : '';
             return (rawLower && byId.get(rawLower))
                 || (rawLower && byCsvId.get(rawLower))
-                || (aliasTarget && byId.get(aliasTarget.toLowerCase()))
                 || (row.name && byName.get(normalizeCsvHeader(row.name)))
                 || null;
         };
@@ -2197,7 +2093,7 @@
                 const isNewSkill = !skill;
 
                 if (!skill) {
-                    const mappedId = (first.id && CSV_SKILL_ID_ALIAS[first.id.toLowerCase()]) || first.id || `csv_${normalizeCsvHeader(first.name)}`;
+                    const mappedId = first.id || `csv_${normalizeCsvHeader(first.name)}`;
                     skill = {
                         id: mappedId,
                         csvId: first.id || mappedId,
@@ -2505,7 +2401,6 @@
         sel.value = nextKey;
         STATE.sharpness.key = nextKey;
         STATE.sharpness.isSpecial = Boolean(DB.sharpness?.special?.[nextKey]);
-        appState.lastSharpKey = null;
     }
 
     let WEAPON_SKILL_MAP = {};
@@ -2574,8 +2469,8 @@
             atk_mult:      ['atkmult'],
             atk_add:       ['atkadd'],
             elem_mult:     ['elemmult'],
-            elem_dam_mult: ['elemdammult', 'elemdam'],
-            phy_dam_mult:  ['phydammult', 'phydam']
+            elem_dam_mult: ['elemdammult'],
+            phy_dam_mult:  ['phydammult']
         };
         const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
         if (!hasHeader || colIdx.weapon === undefined || colIdx.value === undefined) return {};
@@ -2740,7 +2635,7 @@
             elemType:    ['elemtype'],
             elemVal:     ['elemval'],
             hits:        ['hits'],
-            ignorePhyHz: ['ignorephyhz', 'ignorephyshz']
+            ignorePhyHz: ['ignorephyhz']
         };
         const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
         if (!hasHeader || colIdx.table === undefined || colIdx.ammoType === undefined) {
@@ -3106,29 +3001,6 @@
         pendingMonsterRestore = null;
 
         try {
-            if (typeof window.loadMonstersFromExternal === 'function') {
-                const externalList = await window.loadMonstersFromExternal(MONSTER_CSV_URL);
-                if (Array.isArray(externalList) && externalList.length > 0) {
-                    const normalized = externalList
-                        .filter(m => m && m.name && m.parts)
-                        .map(m => ({
-                            name: String(m.name),
-                            enrageMult: sanitizeNumber(m.enrageMult ?? m.enrage, 1.00, 0.80, 1.20),
-                            parts: normalizeMonsterParts(m.parts)
-                        }));
-                    if (normalized.length > 0) {
-                        setMonsterPresetList(normalized);
-                        monsterDataMeta.source = 'loader';
-                        monsterDataMeta.error = '';
-                        monsterDataMeta.initialized = true;
-                        populateMonsterSelect(prevMonster, prevPart, prevState, prevManual);
-                        updateMonsterStatusBadge();
-                        updateDataSourceStatusUI();
-                        return true;
-                    }
-                }
-            }
-
             const csvRes = await fetchCsvText(MONSTER_CSV_URL);
             if (csvRes.ok) {
                 const parsed = parseMonsterCsvText(csvRes.text);
@@ -3571,7 +3443,6 @@
             }
             if (getElement('sharpness') && w.sharp && SHARPNESS_DATA[w.sharp]) {
                 getElement('sharpness').value = w.sharp;
-                appState.lastSharpKey = null;
             }
         }
         if (recalc) calculateDamage();
@@ -3601,8 +3472,7 @@
         const el = getElement('elementType');
         if (el) {
             const elemKey = el.value || 'fire';
-            const style = ELEMENT_STYLE_DATA[elemKey] || ELEMENT_STYLE_DATA.fire;
-            el.className = `${style.selectCls} rounded px-1 py-0.5 text-center text-[10px] font-bold outline-none cursor-pointer transition`;
+            applyElementSelectStyle(el, elemKey, 'rounded px-1 py-0.5 text-center text-[10px] font-bold outline-none cursor-pointer transition');
             STATE.weapon.elementType = elemKey;
         }
         syncMonsterHitzoneIfSelected();
@@ -3787,25 +3657,6 @@
                 elem_dam_mult = lvObj.elem_dam_mult || 1;
                 critMult = lvObj.critMult || 0;
                 critElemMult = lvObj.critElemMult || 0;
-
-                if (item.weaponData && item.weaponData[wType]) {
-                    const wd = item.weaponData[wType];
-                    if (item.id === 'critElement' && Array.isArray(wd)) critElemMult = wd[lvIdx] ?? critElemMult;
-                    else if (item.id === 'bladescaleLoading' && Array.isArray(wd)) phy_dam_mult = wd[lvIdx] ?? phy_dam_mult;
-                    else if (item.id === 'chargeMaster' || item.id === 'coalescence' || item.id === 'seriesDarkArtifice') elem_mult = wd[lvIdx] ?? elem_mult;
-                    else if (item.id === 'elementAbsorption' && Array.isArray(wd)) elem_add = wd[Math.min(wd.length - 1, subVal)]?.[lvIdx] ?? elem_add;
-                    else if (item.id === 'burst' && wd.hit1 && wd.hit5) {
-                        const tgt = subVal === 0 ? wd.hit1 : wd.hit5;
-                        atk_add = tgt.raw?.[lvIdx] ?? atk_add;
-                        elem_add = tgt.elem?.[lvIdx] ?? elem_add;
-                    } else if (item.id === 'artillery' && wd.atkMult) {
-                        atk_mult = wd.atkMult[lvIdx] ?? atk_mult;
-                        elem_add = wd.elemAdd?.[lvIdx] ?? elem_add;
-                    }
-                } else if (item.subLevels && item.subLevels[subVal]?.[lvIdx]) {
-                    const subObj = item.subLevels[subVal][lvIdx];
-                    if (subObj.aff !== undefined) aff = subObj.aff;
-                }
             }
         }
 
@@ -4106,7 +3957,9 @@
             }
         }
 
-        onWeaponChange(false);
+        const titleEl = getElement('basicSectorTitle');
+        if (titleEl) titleEl.textContent = WEAPON_TYPE_NAMES[wType] || wType;
+        refreshWeaponSpecificUI();
 
         if (snap.weaponPreset && getElement('weaponPresetSelect')) {
             getElement('weaponPresetSelect').value = snap.weaponPreset;
@@ -4122,7 +3975,6 @@
         if (getElement('baseAffinity') && snap.baseAffinity !== undefined) getElement('baseAffinity').value = snap.baseAffinity;
         if (snap.sharpness && SHARPNESS_DATA[snap.sharpness] && getElement('sharpness')) {
             getElement('sharpness').value = snap.sharpness;
-            appState.lastSharpKey = null;
         }
         if (getElement('weaponBuffActive') && snap.weaponBuff !== undefined) getElement('weaponBuffActive').value = snap.weaponBuff;
         if (getElement('weaponBuffUptime') && snap.weaponBuffUptime !== undefined) getElement('weaponBuffUptime').value = snap.weaponBuffUptime;
@@ -4439,11 +4291,7 @@
 
     function updateArtianPreview() {
         const st = computeArtianStats();
-        const elemSel = getElement('artianElementType');
-        if (elemSel) {
-            const style = ELEMENT_STYLE_DATA[st.elemType] || ELEMENT_STYLE_DATA.fire;
-            elemSel.className = `w-full border font-bold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer transition ${style.selectCls}`;
-        }
+        applyElementSelectStyle(getElement('artianElementType'), st.elemType, 'w-full border font-bold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer transition');
         if (getElement('artianSummaryTag')) getElement('artianSummaryTag').textContent = st.tag;
         if (getElement('artianResultRaw')) getElement('artianResultRaw').textContent = String(st.weapon_atk);
         if (getElement('artianResultElem')) getElement('artianResultElem').textContent = String(st.weapon_elem);
@@ -4475,7 +4323,6 @@
         }
         if (getElement('sharpness') && SHARPNESS_DATA[st.sharp]) {
             getElement('sharpness').value = st.sharp;
-            appState.lastSharpKey = null;
         }
         switchMainTab('calc');
         calculateDamage();
