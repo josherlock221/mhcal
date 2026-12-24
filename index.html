@@ -3975,11 +3975,11 @@
         if (glShellMotion) {
             // [건랜스 포격]
             critPhyDam = (total_atk / 100) * phy_mv * enrageMult;
-            critElemDam = (total_elem / 100) * (elem_hz / 100) * enrageMult;
+            critElemDam = (total_elem / 10) * (elem_hz / 100) * enrageMult;
         } else if (isBG) {
             // [보우건 탄]
             critPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
-            critElemDam = (total_elem / 100) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
+            critElemDam = (total_elem / 10) * elem_dam_mult * elem_mv * (elem_hz / 100) * enrageMult;
         } else {
             // [기본 & 활]
             critPhyDam = total_atk * phy_dam_mult * (phy_mv / 100) * (phy_hz / 100) * enrageMult;
