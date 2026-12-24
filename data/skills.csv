@@ -1,4 +1,4 @@
-﻿sector,id,name,cond,cond_name,sub_cond,sub_cond_name,weapons,atk_mult,atk_add,elem_mult,elem_add,affinity_pct,phy_dam,elem_dam,elem_add_req,sharpness_req,ammo_req,exclude_id,crit_only,input_rule,note
+﻿sector,id,name,cond,cond_name,sub_cond,sub_cond_name,weapons,atk_mult,atk_add,elem_mult,elem_add,affinity_pct,phy_dam_mult,elem_dam_mult,elem_add_req,sharpness_req,ammo_req,exclude_id,crit_only,input_rule,note
 weapon_skill,rapid_morph,고속 변형,0,0,,,all,1,0,1,0,0,1,1,,,,,0,,
 weapon_skill,rapid_morph,고속 변형,2,2,,,all,1.1,0,1,0,0,1,1,,,,,0,,
 weapon_skill,rapid_morph,고속 변형,3,3,,,all,1.2,0,1,0,0,1,1,,,,,0,,
