@@ -1153,30 +1153,30 @@
     const DB = {
         sharpness: {
             base: {
-                red: { name: '빨강', raw: 0.5, elem: 0.25, color: '#b91c1c', darkColor: '#f87171', selectCls: 'bg-red-50 border-red-300 text-red-700' },
-                orange: { name: '주황', raw: 0.75, elem: 0.5, color: '#c2410c', darkColor: '#fb923c', selectCls: 'bg-orange-50 border-orange-300 text-orange-700' },
-                yellow: { name: '노랑', raw: 1, elem: 0.75, color: '#92400e', darkColor: '#facc15', selectCls: 'bg-yellow-50 border-yellow-300 text-amber-800' },
-                green: { name: '초록', raw: 1.05, elem: 1, color: '#047857', darkColor: '#34d399', selectCls: 'bg-emerald-50 border-emerald-300 text-emerald-700' },
-                blue: { name: '파랑', raw: 1.2, elem: 1.0625, color: '#1d4ed8', darkColor: '#60a5fa', selectCls: 'bg-blue-50 border-blue-300 text-blue-700' },
-                white: { name: '하양', raw: 1.32, elem: 1.15, color: '#0f172a', darkColor: '#f8fafc', selectCls: 'bg-slate-100 border-slate-300 text-slate-900' },
-                purple: { name: '보라', raw: 1.39, elem: 1.25, color: '#7e22ce', darkColor: '#c084fc', selectCls: 'bg-purple-50 border-purple-300 text-purple-700' }
+                red: { name: '빨강', phy_dam: 0.5, elem_dam: 0.25, color: '#b91c1c', darkColor: '#f87171', selectCls: 'bg-red-50 border-red-300 text-red-700' },
+                orange: { name: '주황', phy_dam: 0.75, elem_dam: 0.5, color: '#c2410c', darkColor: '#fb923c', selectCls: 'bg-orange-50 border-orange-300 text-orange-700' },
+                yellow: { name: '노랑', phy_dam: 1, elem_dam: 0.75, color: '#92400e', darkColor: '#facc15', selectCls: 'bg-yellow-50 border-yellow-300 text-amber-800' },
+                green: { name: '초록', phy_dam: 1.05, elem_dam: 1, color: '#047857', darkColor: '#34d399', selectCls: 'bg-emerald-50 border-emerald-300 text-emerald-700' },
+                blue: { name: '파랑', phy_dam: 1.2, elem_dam: 1.0625, color: '#1d4ed8', darkColor: '#60a5fa', selectCls: 'bg-blue-50 border-blue-300 text-blue-700' },
+                white: { name: '하양', phy_dam: 1.32, elem_dam: 1.15, color: '#0f172a', darkColor: '#f8fafc', selectCls: 'bg-slate-100 border-slate-300 text-slate-900' },
+                purple: { name: '보라', phy_dam: 1.39, elem_dam: 1.25, color: '#7e22ce', darkColor: '#c084fc', selectCls: 'bg-purple-50 border-purple-300 text-purple-700' }
             },
             special: {
-                bladescale_honing: { name: '칼날비늘 연마', raw: 1.4, elem: 1, color: '#92400e', darkColor: '#fbbf24', selectCls: 'bg-amber-50 border-amber-300 text-amber-800' }
+                bladescale_honing: { name: '칼날비늘 연마', phy_dam: 1.4, elem_dam: 1, color: '#92400e', darkColor: '#fbbf24', selectCls: 'bg-amber-50 border-amber-300 text-amber-800' }
             }
         },
         weaponBuffs: {
             weapons: {},
             hbgNormalSpec: {
-                0: { label: '0', physDmgMult: 1.00 },
-                1: { label: '1', physDmgMult: 1.075 },
-                2: { label: '2', physDmgMult: 1.15 }
+                0: { label: '0', phy_dam: 1.00 },
+                1: { label: '1', phy_dam: 1.075 },
+                2: { label: '2', phy_dam: 1.15 }
             },
             bowCoating: {
-                none: { label: '장전 해제', physDmgMult: 1.00 },
-                power: { label: '강격병', physDmgMult: 1.35 },
-                close: { label: '접격병', physDmgMult: 1.40 },
-                pierce: { label: '관통병', physDmgMult: 1.00 }
+                none: { label: '장전 해제', phy_dam: 1.00 },
+                power: { label: '강격병', phy_dam: 1.35 },
+                close: { label: '접격병', phy_dam: 1.40 },
+                pierce: { label: '관통병', phy_dam: 1.00 }
             }
         },
         weapons: [],
@@ -3840,8 +3840,8 @@
         // 예리도 배율 및 셀렉트 색상 동기화
         const sharpKey = STATE.sharpness.key;
         const sharpObj = SHARPNESS_DATA[sharpKey] || SHARPNESS_DATA.white;
-        const sharpRawMult = isSharp ? sharpObj.raw : 1.00;
-        const sharpElemMult = isSharp ? sharpObj.elem : 1.00;
+        const sharpRawMult = isSharp ? sharpObj.phy_dam : 1.00;
+        const sharpElemMult = isSharp ? sharpObj.elem_dam : 1.00;
 
         const sharpEl = getElement('sharpness');
         if (sharpEl && appState.lastSharpKey !== sharpKey) {
@@ -3881,14 +3881,14 @@
         // 헤비보우건 통상 모드 특화형 / 활 병
         if (wType === 'HBG') {
             const spec = DB.weaponBuffs.hbgNormalSpec[STATE.weaponBuff.bgNormalSpec] || DB.weaponBuffs.hbgNormalSpec[0];
-            buffPhysDmgMult *= spec.physDmgMult;
-            if (getElement('bgNormalSpecVal1')) getElement('bgNormalSpecVal1').textContent = `물리 대미지 ×${spec.physDmgMult.toFixed(2)}`;
+            buffPhysDmgMult *= spec.phy_dam;
+            if (getElement('bgNormalSpecVal1')) getElement('bgNormalSpecVal1').textContent = `물리 대미지 ×${spec.phy_dam.toFixed(2)}`;
         }
         if (isBow) {
             const coat = DB.weaponBuffs.bowCoating[STATE.weaponBuff.bowCoating] || DB.weaponBuffs.bowCoating.none;
             const up = STATE.weaponBuff.bowCoatingUptime / 100;
-            buffPhysDmgMult *= (1 + (coat.physDmgMult - 1) * up);
-            if (getElement('bowCoatingVal1')) getElement('bowCoatingVal1').textContent = `물리 대미지 ×${coat.physDmgMult.toFixed(2)}`;
+            buffPhysDmgMult *= (1 + (coat.phy_dam - 1) * up);
+            if (getElement('bowCoatingVal1')) getElement('bowCoatingVal1').textContent = `물리 대미지 ×${coat.phy_dam.toFixed(2)}`;
         }
 
         // 스킬 합산
