@@ -713,8 +713,8 @@
                                 <div id="rawFormulaDetail" class="text-[9px] text-mh-muted truncate mt-0.5">0 ×1.00 +0</div>
                             </div>
                             <div class="bg-mh-bg/80 border border-mh-border rounded-lg p-2 text-center">
-                                <div class="text-[10px] text-red-700 font-semibold">물리 대미지 보정</div>
-                                <div id="physValueDisplay" class="text-sm font-black text-red-700 font-mono mt-0.5">×1.000</div>
+                                <div class="text-[10px] text-red-700 font-semibold">물리 값</div>
+                                <div id="physValueDisplay" class="text-sm font-black text-red-700 font-mono mt-0.5">0.0</div>
                                 <div id="physModDetail" class="text-[9px] text-mh-muted truncate mt-0.5">총 공격력 ×1.000</div>
                             </div>
                             <div class="bg-mh-bg/80 border border-mh-border rounded-lg p-2 text-center">
@@ -723,8 +723,8 @@
                                 <div id="elemFormulaDetail" class="text-[9px] text-mh-muted truncate mt-0.5">0 ×1.00 +0</div>
                             </div>
                             <div class="bg-mh-bg/80 border border-mh-border rounded-lg p-2 text-center">
-                                <div class="text-[10px] text-cyan-800 font-semibold">속성 대미지 보정</div>
-                                <div id="elemValueDisplay" class="text-sm font-black text-cyan-800 font-mono mt-0.5">×1.000</div>
+                                <div class="text-[10px] text-cyan-800 font-semibold">속성 값</div>
+                                <div id="elemValueDisplay" class="text-sm font-black text-cyan-800 font-mono mt-0.5">0.0</div>
                                 <div id="elemModDetail" class="text-[9px] text-mh-muted truncate mt-0.5">총 속성치 ×1.000</div>
                             </div>
                         </div>
@@ -4012,12 +4012,12 @@
 
         if (getElement('efrValue')) getElement('efrValue').textContent = total_atk.toFixed(1);
         if (getElement('rawFormulaDetail')) getElement('rawFormulaDetail').textContent = `${weapon_atk} ×${atk_mult.toFixed(2)} +${atk_add.toFixed(1)}`;
-        if (getElement('physValueDisplay')) getElement('physValueDisplay').textContent = `×${phy_dam_mult.toFixed(3)}`;
+        if (getElement('physValueDisplay')) getElement('physValueDisplay').textContent = (total_atk * phy_dam_mult).toFixed(1);
         if (getElement('physModDetail')) getElement('physModDetail').textContent = `총 공격력 ×${phy_dam_mult.toFixed(3)}`;
 
         if (getElement('efeValue')) getElement('efeValue').textContent = total_elem.toFixed(1);
         if (getElement('elemFormulaDetail')) getElement('elemFormulaDetail').textContent = `${weapon_elem} ×${elem_mult.toFixed(2)} +${elem_add.toFixed(1)}`;
-        if (getElement('elemValueDisplay')) getElement('elemValueDisplay').textContent = `×${elem_dam_mult.toFixed(3)}`;
+        if (getElement('elemValueDisplay')) getElement('elemValueDisplay').textContent = (total_elem * elem_dam_mult).toFixed(1);
         if (getElement('elemModDetail')) getElement('elemModDetail').textContent = `총 속성치 ×${elem_dam_mult.toFixed(3)}`;
 
         if (getElement('finalAffinityValue')) getElement('finalAffinityValue').textContent = `${cappedAff}%`;
@@ -4168,13 +4168,92 @@
                 return;
             }
             btn?.classList.remove('hidden');
-            const pDmg = snap.result.phy_dam ?? 0;
-            const eDmg = snap.result.elem_dam ?? 0;
+
+            const res = snap.result;
+            const totalAtk = res.total_atk ?? 0;
+            const totalElem = res.total_elem ?? 0;
+            const physVal = totalAtk * (res.phy_dam_mult ?? 1);
+            const elemVal = totalElem * (res.elem_dam_mult ?? 1);
+            const wAtk = snap.weapon_atk ?? 0;
+            const wElem = snap.weapon_elem ?? 0;
+            const aff = res.cappedAff ?? 0;
+            const phyMv = snap.phy_mv ?? 0;
+            const elemMv = snap.elem_mv ?? 0;
+            const phyHz = snap.phy_hz ?? 0;
+            const elemHz = snap.elem_hz ?? 0;
+
+            const skillBadges = [];
+            (appState.gameDB?.skills || DB.skills || []).forEach(item => {
+                if (item.type === 'ref' || !isSkillAvailableForWeapon(item, snap.weaponType)) return;
+                const st = snap.skills?.[item.id];
+                if (!st || (parseFloat(st.val) || 0) <= 0) return;
+
+                let label = '';
+                if (item.type === 'number') {
+                    label = `${item.name} ${st.val}`;
+                } else if (item.type === 'toggle') {
+                    label = item.name;
+                } else if (item.type === 'dual') {
+                    const lvIdx = Math.min(item.levels.length - 1, Math.max(0, Math.round(st.val)));
+                    const lvLabel = item.levels[lvIdx]?.label ?? st.val;
+                    const subLabel = item.subOptions?.[Math.round(st.subVal || 0)] ?? '';
+                    label = subLabel ? `${item.name} ${lvLabel}/${subLabel}` : `${item.name} ${lvLabel}`;
+                } else if (item.type === 'select') {
+                    const lvIdx = Math.min(item.levels.length - 1, Math.max(0, Math.round(st.val)));
+                    const lvLabel = item.levels[lvIdx]?.label ?? st.val;
+                    label = `${item.name}(${lvLabel})`;
+                } else {
+                    const lvIdx = Math.min(item.levels.length - 1, Math.max(0, Math.round(st.val)));
+                    const lvLabel = item.levels[lvIdx]?.label ?? st.val;
+                    label = `${item.name} ${lvLabel}`;
+                }
+
+                const up = item.defaultUptime === null ? 100 : sanitizeNumber(st.uptime, 100, 0, 100);
+                if (up < 100) {
+                    label += `(${Math.round(up)}%)`;
+                }
+                skillBadges.push(label);
+            });
+
+            const badgesHtml = skillBadges.length > 0
+                ? `<div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-slate-200/80">
+                    ${skillBadges.map(b => `<span class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[10px] font-bold text-slate-800 shadow-sm">${escapeHtml(b)}</span>`).join('')}
+                   </div>`
+                : '';
+
             el.innerHTML = `
-                <div class="text-left space-y-1">
-                    <div class="font-extrabold text-slate-900 truncate">${escapeHtml(WEAPON_TYPE_NAMES[snap.weaponType] || snap.weaponType)} · ${escapeHtml(snap.result.weaponName)}</div>
-                    <div class="text-lg font-black font-mono ${slot === 'A' ? 'text-mh-gold' : 'text-sky-700'}">${snap.result.expectedTotal.toFixed(1)}</div>
-                    <div class="text-[10px] text-mh-muted">물리 ${pDmg.toFixed(1)} / 속성 ${eDmg.toFixed(1)} / 회심 ${snap.result.cappedAff}%</div>
+                <div class="text-left space-y-2.5">
+                    <div class="space-y-0.5">
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-xs font-bold text-slate-800">대미지 기대값</span>
+                            <span class="text-xl font-black font-mono ${slot === 'A' ? 'text-mh-gold' : 'text-sky-700'}">${res.expectedTotal.toFixed(1)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] font-semibold">
+                            <span class="text-slate-700">물리 값 <strong class="text-red-600 font-mono">${physVal.toFixed(1)}</strong></span>
+                            <span class="text-slate-300">|</span>
+                            <span class="text-slate-700">속성 값 <strong class="text-cyan-800 font-mono">${elemVal.toFixed(1)}</strong></span>
+                        </div>
+                    </div>
+                    <div class="pt-2.5 border-t border-slate-200/80 space-y-1 text-[11px] text-slate-700 font-semibold">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span>무기공 <strong class="text-slate-900 font-mono">${wAtk}</strong></span>
+                            <span class="text-slate-300">|</span>
+                            <span>무기속 <strong class="text-sky-700 font-mono">${wElem}</strong></span>
+                            <span class="text-slate-300">|</span>
+                            <span>회심률 <strong class="text-amber-700 font-mono">${aff}%</strong></span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span>물리 모션 <strong class="text-slate-900 font-mono">${phyMv}</strong></span>
+                            <span class="text-slate-300">|</span>
+                            <span>속성 모션 <strong class="text-sky-700 font-mono">${elemMv}</strong></span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span>물리 육질 <strong class="text-slate-900 font-mono">${phyHz}</strong></span>
+                            <span class="text-slate-300">|</span>
+                            <span>속성 육질 <strong class="text-sky-700 font-mono">${elemHz}</strong></span>
+                        </div>
+                    </div>
+                    ${badgesHtml}
                 </div>
             `;
         });
