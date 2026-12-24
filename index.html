@@ -282,7 +282,7 @@
                             <div class="sector-grid-row px-2.5 py-1.5">
                                 <div class="font-semibold text-slate-900">무기 공격력</div>
                                 <div class="px-0.5">
-                                    <input type="number" id="baseRaw" value="0" min="0" max="2000" step="1" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
+                                    <input type="number" id="weapon_atk" value="0" min="0" max="2000" step="1" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
                                     <div id="basicRawVal1" class="font-mono text-[11px] text-slate-800 font-semibold whitespace-nowrap">공격력 0</div>
@@ -302,7 +302,7 @@
                                     </select>
                                 </div>
                                 <div class="px-0.5">
-                                    <input type="number" id="baseElement" value="0" min="0" max="2000" step="10" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
+                                    <input type="number" id="weapon_elem" value="0" min="0" max="2000" step="10" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
                                     <div id="basicElemVal1" class="font-mono text-[11px] text-sky-700 font-semibold whitespace-nowrap">속성치 0</div>
@@ -314,7 +314,7 @@
                                 <div class="font-semibold text-slate-900">무기 회심률</div>
                                 <div class="px-0.5">
                                     <div id="baseAffinityBox" class="flex items-center justify-center w-full rounded px-1 py-1 bg-white border border-mh-border text-slate-700 focus-within:ring-1 focus-within:ring-sky-400 transition">
-                                        <input type="number" id="baseAffinity" value="0" min="-100" max="100" step="5" oninput="calculateDamage()" class="w-10 bg-transparent text-center font-bold outline-none">
+                                        <input type="number" id="weapon_aff" value="0" min="-100" max="100" step="5" oninput="calculateDamage()" class="w-10 bg-transparent text-center font-bold outline-none">
                                         <span class="text-[10px] text-mh-muted">%</span>
                                     </div>
                                 </div>
@@ -571,7 +571,18 @@
                             <div class="sector-grid-row px-2.5 py-1.5">
                                 <div class="font-semibold text-slate-900">물리 모션 배율</div>
                                 <div class="px-0.5">
-                                    <input type="number" id="motionRaw" value="0" min="0" max="1000" step="0.5" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
+                                    <input type="number" id="phy_mv" value="0" min="0" max="1000" step="0.5" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
+                                </div>
+                                <div class="flex flex-col items-center justify-center leading-tight">
+                                    <div id="motionRawDisplay" class="font-mono text-[11px] text-slate-800 font-semibold whitespace-nowrap">모션 ×0.00</div>
+                                </div>
+                                <div class="text-right text-mh-muted text-[11px]">단위 %</div>
+                            </div>
+
+                            <div class="sector-grid-row px-2.5 py-1.5">
+                                <div class="font-semibold text-slate-900">속성 모션 배율</div>
+                                <div class="px-0.5">
+                                    <input type="number" id="elem_mv" value="0.0" min="0" max="10" step="0.1" oninput="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
                                     <div id="motionRawDisplay" class="font-mono text-[11px] text-slate-800 font-semibold whitespace-nowrap">모션 ×0.00</div>
@@ -642,7 +653,18 @@
                             <div class="sector-grid-row px-2.5 py-1.5">
                                 <div class="font-semibold text-slate-900">물리 육질</div>
                                 <div class="px-0.5">
-                                    <input type="number" id="physHitzone" value="0" min="0" max="200" oninput="onManualHitzoneInput()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
+                                    <input type="number" id="phy_hz" value="0" min="0" max="200" oninput="onManualHitzoneInput()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
+                                </div>
+                                <div class="flex flex-col items-center justify-center leading-tight">
+                                    <div class="font-mono text-[11px] text-slate-800 font-semibold whitespace-nowrap">-</div>
+                                </div>
+                                <div class="text-right text-mh-muted text-[11px]">부위</div>
+                            </div>
+
+                            <div class="sector-grid-row px-2.5 py-1.5">
+                                <div class="font-semibold text-slate-900">속성 육질</div>
+                                <div class="px-0.5">
+                                    <input type="number" id="elem_hz" value="0" min="0" max="200" oninput="onManualHitzoneInput()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none transition">
                                 </div>
                                 <div class="flex flex-col items-center justify-center leading-tight">
                                     <div class="font-mono text-[11px] text-slate-800 font-semibold whitespace-nowrap">-</div>
@@ -899,15 +921,15 @@
                                     <span>기본</span>
                                 </label>
                                 <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                    <input type="radio" name="artianAwakening" value="atk" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <input type="radio" name="artianAwakening" value="attack" onchange="updateArtianPreview()" class="accent-amber-600">
                                     <span>공격</span>
                                 </label>
                                 <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                    <input type="radio" name="artianAwakening" value="elem" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <input type="radio" name="artianAwakening" value="element" onchange="updateArtianPreview()" class="accent-amber-600">
                                     <span>속성</span>
                                 </label>
                                 <label class="flex items-center justify-center gap-1 px-2 py-2 bg-mh-bg border border-mh-border rounded-lg cursor-pointer hover:bg-mh-cardHover font-bold text-slate-800">
-                                    <input type="radio" name="artianAwakening" value="aff" onchange="updateArtianPreview()" class="accent-amber-600">
+                                    <input type="radio" name="artianAwakening" value="affinity" onchange="updateArtianPreview()" class="accent-amber-600">
                                     <span>회심</span>
                                 </label>
                             </div>
@@ -1261,8 +1283,8 @@
         lvEl.innerHTML = validLvs.map(lv => `<option value="${escapeHtml(lv)}">${lv === '0' ? '단일' : `Lv.${escapeHtml(lv)}`}</option>`).join('');
         lvEl.value = validLvs.includes(prevLv) ? prevLv : validLvs[validLvs.length - 1];
 
-        const entry = levelsObj[lvEl.value] || { phy_mv: 0, elem: 0 };
-        return { phy_mv: entry.phy_mv, elemVal: entry.elem, elem_mv: entry.elem > 0 ? 1.00 : 0, hits: entry.hits ?? 1 };
+        const entry = levelsObj[lvEl.value] || { phy_mv: 0, elemVal: 0 };
+        return { phy_mv: entry.phy_mv, elemVal: entry.elemVal, elem_mv: entry.elemVal > 0 ? 1.00 : 0, hits: entry.hits ?? 1 };
     }
 
     function getSelectedBowgunAmmoData() {
@@ -1272,8 +1294,8 @@
         if (!typeEl || !lvEl) return { phy_mv: 0, elemVal: 0, elem_mv: 0, elemMult: 1, hits: 1, parts: null, ignorePhyHz: false, forceElemType: null, dmgType: 'shot' };
 
         const levelsObj = table[typeEl.value] || {};
-        const entry = levelsObj[lvEl.value] || { phy_mv: 0, elem: 0 };
-        const elemVal = entry.elem || 0;
+        const entry = levelsObj[lvEl.value] || { phy_mv: 0, elemVal: 0 };
+        const elemVal = entry.elemVal || 0;
         const elemMult = entry.elemMult ?? 1;
         const isIgnorePhyHz = Boolean(entry.ignorePhyHz);
         const isBowgunElemAmmo = elemVal > 0 && !isIgnorePhyHz;
@@ -1358,7 +1380,7 @@
             name: m.name,
             phy_mv: m.phy_mv,
             elem_mv: 1.0,
-            fireElem: m.fireElem,
+            elemVal: m.elemVal,
             elemType: m.elemType || 'fire',
             hits: m.hits || 1,
             ignorePhyHz: m.ignorePhyHz ?? true
@@ -1398,7 +1420,7 @@
         if (motionSelect) {
             const prevId = motionSelect.value;
             motionSelect.innerHTML = `<option value="manual">직접 입력</option>` +
-                glMotions.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.phy_mv} / 불 ${m.fireElem})</option>`).join('');
+                glMotions.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (물리 ${m.phy_mv} / 불 ${m.elemVal})</option>`).join('');
             motionSelect.value = (prevId && (prevId === 'manual' || glMotions.some(m => m.id === prevId))) ? prevId : (glMotions[0]?.id || 'manual');
         }
         applyMotionPreset(recalc);
@@ -1443,7 +1465,7 @@
             type,
             name: `기본 ${WEAPON_TYPE_NAMES[type]}`,
             weapon_atk: 220,
-            aff: 5,
+            weapon_aff: 5,
             sharp: 'white',
             elemType: 'fire',
             weapon_elem: (type === 'LBG' || type === 'HBG') ? 0 : 300
@@ -1463,7 +1485,7 @@
             weapon_atk: 0,
             weapon_elem: 0,
             elementType: 'fire',
-            baseAffinity: 0
+            weapon_aff: 0
         },
         sharpness: {
             key: 'white',
@@ -1564,8 +1586,8 @@
                 if (w && w.id && !appState.gameDB.weapons.some(existing => existing.id === w.id)) {
                     appState.gameDB.weapons.push({
                         ...w,
-                        weapon_atk: w.weapon_atk ?? w.raw ?? 0,
-                        weapon_elem: w.weapon_elem ?? w.elemVal ?? 0
+                        weapon_atk: w.weapon_atk ?? 0,
+                        weapon_elem: w.weapon_elem ?? 0
                     });
                 }
             });
@@ -1666,8 +1688,8 @@
         monsterSelect: 'monsterSelect',
         partSelect: 'monsterPartSelect',
         stateSelect: 'monsterSubPartSelect',
-        physInput: 'physHitzone',
-        elemInput: 'elemHitzone',
+        physInput: 'phy_hz',
+        elemInput: 'elem_hz',
         statusText: 'monsterDataStatus'
     };
 
@@ -1937,7 +1959,7 @@
             atk_mult: 'atk_mult', atkmult: 'atk_mult',
             elem_add: 'elem_add', elemadd: 'elem_add',
             elem_mult: 'elem_mult', elemmult: 'elem_mult',
-            affinity_pct: 'aff', aff: 'aff',
+            affinity_pct: 'affinity_pct', aff: 'affinity_pct',
             phy_dam_mult: 'phy_dam_mult', phydammult: 'phy_dam_mult',
             phy_dam: 'phy_dam_mult', phys_dmg_mult: 'phy_dam_mult',
             elem_dam_mult: 'elem_dam_mult', elemdammult: 'elem_dam_mult',
@@ -1997,7 +2019,7 @@
             atk_add:       ['atkadd'],
             elem_mult:     ['elemmult'],
             elem_add:      ['elemadd'],
-            aff:           ['affinitypct'],
+            affinity_pct:  ['affinitypct'],
             phy_dam_mult:  ['phydammult'],
             elem_dam_mult: ['elemdammult'],
             elemAddReq:    ['elemaddreq'],
@@ -2048,7 +2070,7 @@
                 weaponsRaw: colIdx.weapons !== undefined ? (cols[colIdx.weapons] || '').trim() : '',
                 atk_add: colIdx.atk_add !== undefined ? parseCsvArrayOrNumber(cols[colIdx.atk_add]) : null,
                 atk_mult: colIdx.atk_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.atk_mult]) : null,
-                aff: colIdx.aff !== undefined ? parseCsvArrayOrNumber(cols[colIdx.aff]) : null,
+                affinity_pct: colIdx.affinity_pct !== undefined ? parseCsvArrayOrNumber(cols[colIdx.affinity_pct]) : null,
                 elem_add: colIdx.elem_add !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_add]) : null,
                 elem_mult: colIdx.elem_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.elem_mult]) : null,
                 phy_dam_mult: colIdx.phy_dam_mult !== undefined ? parseCsvArrayOrNumber(cols[colIdx.phy_dam_mult]) : null,
@@ -2146,7 +2168,7 @@
                         atk_add: r.atk_add?.[0] ?? 0,
                         elem_mult: r.elem_mult?.[0] ?? 1,
                         elem_add: r.elem_add?.[0] ?? 0,
-                        aff: r.aff?.[0] ?? 0,
+                        affinity_pct: r.affinity_pct?.[0] ?? 0,
                         phy_dam_mult: r.phy_dam_mult?.[0] ?? 1,
                         elem_dam_mult: r.elem_dam_mult?.[0] ?? 1,
                         critMult: r.critMult?.[0] ?? 0,
@@ -2238,7 +2260,7 @@
                         label: c.label,
                         atk_add: baseRule?.atk_add ?? 0,
                         atk_mult: baseRule?.atk_mult ?? 1,
-                        aff: baseRule?.aff ?? 0,
+                        affinity_pct: baseRule?.affinity_pct ?? 0,
                         elem_add: baseRule?.elem_add ?? 0,
                         elem_mult: baseRule?.elem_mult ?? 1,
                         phy_dam_mult: baseRule?.phy_dam_mult ?? 1,
@@ -2593,7 +2615,7 @@
                 name: colIdx.motionName !== undefined ? String(cols[colIdx.motionName] || '').trim() : '',
                 phy_mv: colIdx.phy_mv !== undefined ? (parseCsvNumber(cols[colIdx.phy_mv], 0) ?? 0) : 0,
                 elemType: colIdx.elemType !== undefined ? (String(cols[colIdx.elemType] || '').trim() || 'fire') : 'fire',
-                fireElem: colIdx.elemVal !== undefined ? (parseCsvNumber(cols[colIdx.elemVal], 0) ?? 0) : 0,
+                elemVal: colIdx.elemVal !== undefined ? (parseCsvNumber(cols[colIdx.elemVal], 0) ?? 0) : 0,
                 hits: colIdx.hits !== undefined ? (parseCsvNumber(cols[colIdx.hits], 1) ?? 1) : 1,
                 ignorePhyHz: colIdx.ignorePhyHz !== undefined ? Boolean(parseCsvNumber(cols[colIdx.ignorePhyHz], 1)) : true
             });
@@ -2691,7 +2713,7 @@
             if (!tables[tableKey][ammoType][levelKey]) {
                 tables[tableKey][ammoType][levelKey] = {
                     phy_mv,
-                    elem: elemVal,
+                    elemVal,
                     elemType,
                     dmgType,
                     hits,
@@ -2706,7 +2728,7 @@
                     order: partOrder,
                     label: partLabel || `${partOrder}타`,
                     phy_mv,
-                    elem: elemVal,
+                    elemVal,
                     elemType,
                     dmgType,
                     hits,
@@ -2896,7 +2918,7 @@
             weapon:    ['weapon', 'weapons'],
             atk_add:   ['atkadd'],
             elem_add:  ['elemadd'],
-            aff:       ['affinitypct', 'aff'],
+            affinity_pct: ['affinitypct', 'aff'],
             sharp_cap: ['sharpcap'],
             ammo_cap:  ['ammocap']
         };
@@ -2921,7 +2943,7 @@
             const weapons = parseCsvWeaponList(weaponRaw); // null === all
             const atk_add = colIdx.atk_add !== undefined ? (parseCsvNumber(cols[colIdx.atk_add], 0) ?? 0) : 0;
             const elem_add = colIdx.elem_add !== undefined ? (parseCsvNumber(cols[colIdx.elem_add], 0) ?? 0) : 0;
-            const aff = colIdx.aff !== undefined ? (parseCsvNumber(cols[colIdx.aff], 0) ?? 0) : 0;
+            const affinity_pct = colIdx.affinity_pct !== undefined ? (parseCsvNumber(cols[colIdx.affinity_pct], 0) ?? 0) : 0;
             const sharp_cap = colIdx.sharp_cap !== undefined ? (parseCsvNumber(cols[colIdx.sharp_cap], 0) ?? 0) : 0;
             const ammo_cap = colIdx.ammo_cap !== undefined ? (parseCsvNumber(cols[colIdx.ammo_cap], 0) ?? 0) : 0;
 
@@ -2929,10 +2951,10 @@
                 const wCode = normalizeWeaponCode(weaponRaw);
                 if (!wCode) continue;
                 if (!focus[wCode]) focus[wCode] = {};
-                focus[wCode][id] = { id, name, weapon_atk: atk_add, weapon_elem: elem_add, aff };
+                focus[wCode][id] = { id, name, weapon_atk: atk_add, weapon_elem: elem_add, weapon_aff: affinity_pct };
                 count++;
             } else if (category === 'reinforcement') {
-                reinforcements.push({ id, name, level, weapons, atk_add, elem_add, aff, sharp_cap, ammo_cap });
+                reinforcements.push({ id, name, level, weapons, atk_add, elem_add, affinity_pct, sharp_cap, ammo_cap });
                 count++;
             }
         }
@@ -3028,9 +3050,9 @@
             Object.entries(statesObj).forEach(([stateName, hz]) => {
                 if (!hz || typeof hz !== 'object') return;
                 out[partName][stateName] = {
-                    slash: sanitizeNumber(hz.slash ?? hz.sever, 0, 0, 200),
+                    slash: sanitizeNumber(hz.slash, 0, 0, 200),
                     blunt: sanitizeNumber(hz.blunt, 0, 0, 200),
-                    shot: sanitizeNumber(hz.shot ?? hz.ammo, 0, 0, 200),
+                    shot: sanitizeNumber(hz.shot, 0, 0, 200),
                     fire: sanitizeNumber(hz.fire, 0, 0, 200),
                     water: sanitizeNumber(hz.water, 0, 0, 200),
                     thunder: sanitizeNumber(hz.thunder, 0, 0, 200),
@@ -3547,9 +3569,9 @@
         const wId = getElement('weaponPresetSelect')?.value;
         const w = appState.gameDB.weapons.find(x => x.id === wId);
         if (w) {
-            if (getElement('baseRaw')) getElement('baseRaw').value = w.weapon_atk ?? w.raw ?? 0;
-            if (getElement('baseAffinity')) getElement('baseAffinity').value = w.aff ?? 0;
-            if (getElement('baseElement')) getElement('baseElement').value = w.weapon_elem ?? w.elemVal ?? 0;
+            if (getElement('weapon_atk')) getElement('weapon_atk').value = w.weapon_atk ?? 0;
+            if (getElement('weapon_aff')) getElement('weapon_aff').value = w.weapon_aff ?? 0;
+            if (getElement('weapon_elem')) getElement('weapon_elem').value = w.weapon_elem ?? 0;
             if (getElement('elementType') && w.elemType) {
                 getElement('elementType').value = w.elemType;
                 onElementTypeChange(false);
@@ -3572,8 +3594,8 @@
             m = appState.gameDB.motions.find(x => x.id === mId);
         }
         if (m) {
-            if (getElement('motionRaw')) getElement('motionRaw').value = m.phy_mv;
-            if (getElement('motionElem')) getElement('motionElem').value = m.elem_mv ?? 1.0;
+            if (getElement('phy_mv')) getElement('phy_mv').value = m.phy_mv;
+            if (getElement('elem_mv')) getElement('elem_mv').value = m.elem_mv ?? 1.0;
         }
         if (wType === 'GL') {
             syncMonsterHitzoneIfSelected();
@@ -3631,12 +3653,12 @@
         if (badge) {
             badge.textContent = (rapidOn && chaseOn) ? '속사+체이스' : (rapidOn ? '속사' : (chaseOn ? '체이스샷' : '일반'));
         }
-        const parts = data.parts || [{ label: '명중', phy_mv: data.phy_mv, elem: data.elemVal, hits: data.hits }];
+        const parts = data.parts || [{ label: '명중', phy_mv: data.phy_mv, elemVal: data.elemVal, hits: data.hits }];
         container.innerHTML = parts.map(p => `
             <div class="sector-grid-row px-2.5 py-1.5">
                 <div class="font-semibold text-slate-900">${escapeHtml(p.label)}</div>
                 <div class="text-center font-mono text-slate-800 font-bold">${p.phy_mv}%</div>
-                <div class="text-center font-mono text-sky-700 font-semibold">${p.elem > 0 ? `속성 ${p.elem}` : '-'}</div>
+                <div class="text-center font-mono text-sky-700 font-semibold">${p.elemVal > 0 ? `속성 ${p.elemVal}` : '-'}</div>
                 <div class="text-right font-mono text-mh-muted">${p.hits}발</div>
             </div>
         `).join('');
@@ -3683,10 +3705,10 @@
     function syncStateFromDOM() {
         STATE.weapon.type = getElement('weaponType')?.value || 'GS';
         STATE.weapon.presetId = getElement('weaponPresetSelect')?.value || '';
-        STATE.weapon.weapon_atk = sanitizeNumber(getElement('baseRaw')?.value, 0, 0, 2000);
-        STATE.weapon.weapon_elem = sanitizeNumber(getElement('baseElement')?.value, 0, 0, 2000);
+        STATE.weapon.weapon_atk = sanitizeNumber(getElement('weapon_atk')?.value, 0, 0, 2000);
+        STATE.weapon.weapon_elem = sanitizeNumber(getElement('weapon_elem')?.value, 0, 0, 2000);
         STATE.weapon.elementType = getElement('elementType')?.value || 'fire';
-        STATE.weapon.baseAffinity = sanitizeNumber(getElement('baseAffinity')?.value, 0, -100, 100);
+        STATE.weapon.weapon_aff = sanitizeNumber(getElement('weapon_aff')?.value, 0, -100, 100);
 
         const sharpKey = getElement('sharpness')?.value || 'white';
         STATE.sharpness.key = SHARPNESS_DATA[sharpKey] ? sharpKey : 'white';
@@ -3701,11 +3723,11 @@
 
         STATE.context.critEnabled = Number(getElement('critEnabled')?.value ?? 1);
         STATE.context.enrageMultiplier = sanitizeNumber(getElement('enrageMultiplier')?.value, 1.00, 0.80, 1.20);
-        STATE.context.phy_hz = sanitizeNumber(getElement('physHitzone')?.value, 0, 0, 200);
-        STATE.context.elem_hz = sanitizeNumber(getElement('elemHitzone')?.value, 0, 0, 200);
+        STATE.context.phy_hz = sanitizeNumber(getElement('phy_hz')?.value, 0, 0, 200);
+        STATE.context.elem_hz = sanitizeNumber(getElement('elem_hz')?.value, 0, 0, 200);
         STATE.context.motionPreset = getElement('motionPresetSelect')?.value || 'manual';
-        STATE.context.phy_mv = sanitizeNumber(getElement('motionRaw')?.value, 0, 0, 1000);
-        STATE.context.elem_mv = sanitizeNumber(getElement('motionElem')?.value, 0, 0, 10);
+        STATE.context.phy_mv = sanitizeNumber(getElement('phy_mv')?.value, 0, 0, 1000);
+        STATE.context.elem_mv = sanitizeNumber(getElement('elem_mv')?.value, 0, 0, 10);
         STATE.context.glShellType = getElement('glShellType')?.value || 'normal';
         STATE.context.glShellPower = getElement('glShellPower')?.value || 'normal';
         STATE.context.bgAmmoType = getElement('bgAmmoType')?.value || '';
@@ -3719,14 +3741,14 @@
         const subVal = Math.round(parseFloat(st?.subVal) || 0);
         const uptime = (item.defaultUptime === null ? 100 : sanitizeNumber(st?.uptime, 100, 0, 100)) / 100;
         const eff = {
-            atk_add: 0, atk_mult: 1, aff: 0, elem_add: 0, elem_mult: 1,
+            atk_add: 0, atk_mult: 1, affinity_pct: 0, elem_add: 0, elem_mult: 1,
             phy_dam_mult: 1, elem_dam_mult: 1, critMult: 0, critElemMult: 0,
             displayLines: [], noteMsg: ''
         };
 
         if (item.type === 'ref' || val <= 0) return eff;
 
-        let atk_add = 0, atk_mult = 1, aff = 0, elem_add = 0, elem_mult = 1;
+        let atk_add = 0, atk_mult = 1, affinity_pct = 0, elem_add = 0, elem_mult = 1;
         let phy_dam_mult = 1, elem_dam_mult = 1, critMult = 0, critElemMult = 0;
         let activeRule = null;
 
@@ -3737,7 +3759,7 @@
                 const computed = f.base + val * f.factor;
                 if (f.stat === 'atk_add') atk_add += computed;
                 else if (f.stat === 'elem_add') elem_add += computed;
-                else if (f.stat === 'aff') aff += computed;
+                else if (f.stat === 'affinity_pct') affinity_pct += computed;
                 else if (f.stat === 'atk_mult') atk_mult *= computed;
                 else if (f.stat === 'elem_mult') elem_mult *= computed;
                 else if (f.stat === 'phy_dam_mult') phy_dam_mult *= computed;
@@ -3753,7 +3775,7 @@
             if (activeRule) {
                 atk_add = activeRule.atk_add;
                 atk_mult = activeRule.atk_mult;
-                aff = activeRule.aff;
+                affinity_pct = activeRule.affinity_pct;
                 elem_add = activeRule.elem_add;
                 elem_mult = activeRule.elem_mult;
                 phy_dam_mult = activeRule.phy_dam_mult;
@@ -3763,7 +3785,7 @@
             } else {
                 atk_add = lvObj.atk_add || 0;
                 atk_mult = lvObj.atk_mult || 1;
-                aff = lvObj.aff || 0;
+                affinity_pct = lvObj.affinity_pct || 0;
                 elem_add = lvObj.elem_add || 0;
                 elem_mult = lvObj.elem_mult || 1;
                 phy_dam_mult = lvObj.phy_dam_mult || 1;
@@ -3792,7 +3814,7 @@
         eff.elem_add = elem_add * uptime;
         eff.phy_dam_mult = 1 + (phy_dam_mult - 1) * uptime;
         eff.elem_dam_mult = 1 + (elem_dam_mult - 1) * uptime;
-        eff.aff = aff * uptime;
+        eff.affinity_pct = affinity_pct * uptime;
 
         if (atk_mult !== 1) eff.displayLines.push(`공격력 ×${atk_mult.toFixed(2)}`);
         if (atk_add !== 0) eff.displayLines.push(`공격력 ${atk_add > 0 ? '+' : ''}${atk_add}`);
@@ -3800,7 +3822,7 @@
         if (elem_add !== 0) eff.displayLines.push(`속성치 ${elem_add > 0 ? '+' : ''}${elem_add}`);
         if (phy_dam_mult !== 1) eff.displayLines.push(`물리 보정 ×${phy_dam_mult.toFixed(2)}`);
         if (elem_dam_mult !== 1) eff.displayLines.push(`속성 보정 ×${elem_dam_mult.toFixed(2)}`);
-        if (aff !== 0) eff.displayLines.push(`회심률 ${aff > 0 ? '+' : ''}${aff}%`);
+        if (affinity_pct !== 0) eff.displayLines.push(`회심률 ${affinity_pct > 0 ? '+' : ''}${affinity_pct}%`);
 
         return eff;
     }
@@ -3823,8 +3845,8 @@
         const weapon_atk = STATE.weapon.weapon_atk;
         const weapon_elem = isBG
             ? (getSelectedBowgunAmmoData().elemVal || 0)
-            : (glShellMotion ? (glShellMotion.fireElem || 0) : STATE.weapon.weapon_elem);
-        const baseAff = STATE.weapon.baseAffinity;
+            : (glShellMotion ? (glShellMotion.elemVal || 0) : STATE.weapon.weapon_elem);
+        const weapon_aff = STATE.weapon.weapon_aff;
         const elemType = isBG
             ? (getSelectedBowgunAmmoData().forceElemType || STATE.weapon.elementType)
             : (glShellMotion?.elemType || STATE.weapon.elementType);
@@ -3839,7 +3861,7 @@
 
         if (getElement('basicRawVal1')) getElement('basicRawVal1').textContent = `공격력 ${weapon_atk}`;
         if (getElement('basicElemVal1')) getElement('basicElemVal1').textContent = `속성치 ${weapon_elem}`;
-        if (getElement('baseAffinityValDisplay')) getElement('baseAffinityValDisplay').textContent = `회심률 ${baseAff >= 0 ? '+' : ''}${baseAff}%`;
+        if (getElement('baseAffinityValDisplay')) getElement('baseAffinityValDisplay').textContent = `회심률 ${weapon_aff >= 0 ? '+' : ''}${weapon_aff}%`;
 
         let atk_add = 0, atk_mult = 1, elem_add = 0, elem_mult = 1;
 
@@ -3889,7 +3911,7 @@
 
             atk_add += eff.atk_add;
             atk_mult *= eff.atk_mult;
-            skillAff += eff.aff;
+            skillAff += eff.affinity_pct;
             elem_add += eff.elem_add;
             elem_mult *= eff.elem_mult;
             phy_dam_mult *= eff.phy_dam_mult;
@@ -3915,8 +3937,8 @@
             if (!targetEl || !targetSkill) return;
             const st = appState.itemStates[targetSkill.id];
             const eff = resolveSkillEffect(targetSkill, st, wType, restrictCtx);
-            if (eff.aff !== 0) {
-                targetEl.innerHTML = `<span class="text-amber-800 font-bold whitespace-nowrap">회심률 +${eff.aff.toFixed(0)}%</span>`;
+            if (eff.affinity_pct !== 0) {
+                targetEl.innerHTML = `<span class="text-amber-800 font-bold whitespace-nowrap">회심률 +${eff.affinity_pct.toFixed(0)}%</span>`;
             } else {
                 targetEl.innerHTML = `<span class="text-mh-muted whitespace-nowrap">${escapeHtml(refItem.refText)}</span>`;
             }
@@ -3925,7 +3947,7 @@
         const total_atk = weapon_atk * atk_mult + atk_add;
         const total_elem = weapon_elem > 0 ? (weapon_elem * elem_mult + elem_add) : 0;
 
-        const rawTotalAff = baseAff + skillAff;
+        const rawTotalAff = weapon_aff + skillAff;
         const cappedAff = Math.max(-100, Math.min(100, rawTotalAff));
 
         let phy_mv = STATE.context.phy_mv;
@@ -3998,7 +4020,7 @@
 
         if (getElement('finalAffinityValue')) getElement('finalAffinityValue').textContent = `${cappedAff}%`;
         if (getElement('rawAffinityNote')) getElement('rawAffinityNote').textContent = rawTotalAff > 100 ? `(실제 ${rawTotalAff}%)` : '(상한 100%)';
-        if (getElement('affinityBreakdownText')) getElement('affinityBreakdownText').textContent = `기본 ${baseAff}% + 스킬 ${skillAff >= 0 ? '+' : ''}${Math.round(skillAff)}%`;
+        if (getElement('affinityBreakdownText')) getElement('affinityBreakdownText').textContent = `기본 ${weapon_aff}% + 스킬 ${skillAff >= 0 ? '+' : ''}${Math.round(skillAff)}%`;
         if (getElement('affinityProgressBar')) getElement('affinityProgressBar').style.width = `${Math.max(0, Math.min(100, cappedAff))}%`;
 
         appState.lastCalculatedResult = {
@@ -4019,7 +4041,7 @@
             weapon_atk: STATE.weapon.weapon_atk,
             weapon_elem: STATE.weapon.weapon_elem,
             elementType: STATE.weapon.elementType,
-            baseAffinity: STATE.weapon.baseAffinity,
+            weapon_aff: STATE.weapon.weapon_aff,
             sharpness: STATE.sharpness.key,
             weaponBuff: STATE.weaponBuff.value,
             weaponBuffUptime: STATE.weaponBuff.uptime,
@@ -4077,15 +4099,13 @@
         if (snap.weaponPreset && getElement('weaponPresetSelect')) {
             getElement('weaponPresetSelect').value = snap.weaponPreset;
         }
-        const atkVal = snap.weapon_atk ?? snap.baseRaw;
-        const elemVal = snap.weapon_elem ?? snap.baseElement;
-        if (getElement('baseRaw') && atkVal !== undefined) getElement('baseRaw').value = atkVal;
-        if (getElement('baseElement') && elemVal !== undefined) getElement('baseElement').value = elemVal;
+        if (getElement('weapon_atk') && snap.weapon_atk !== undefined) getElement('weapon_atk').value = snap.weapon_atk;
+        if (getElement('weapon_elem') && snap.weapon_elem !== undefined) getElement('weapon_elem').value = snap.weapon_elem;
         if (getElement('elementType') && snap.elementType) {
             getElement('elementType').value = snap.elementType;
             onElementTypeChange(false);
         }
-        if (getElement('baseAffinity') && snap.baseAffinity !== undefined) getElement('baseAffinity').value = snap.baseAffinity;
+        if (getElement('weapon_aff') && snap.weapon_aff !== undefined) getElement('weapon_aff').value = snap.weapon_aff;
         if (snap.sharpness && SHARPNESS_DATA[snap.sharpness] && getElement('sharpness')) {
             getElement('sharpness').value = snap.sharpness;
         }
@@ -4093,14 +4113,17 @@
         if (getElement('weaponBuffUptime') && snap.weaponBuffUptime !== undefined) getElement('weaponBuffUptime').value = snap.weaponBuffUptime;
         if (getElement('critEnabled') && snap.critEnabled !== undefined) getElement('critEnabled').value = snap.critEnabled;
         if (getElement('enrageMultiplier') && snap.enrageMultiplier !== undefined) getElement('enrageMultiplier').value = Number(snap.enrageMultiplier).toFixed(2);
-        const phyHzVal = snap.phy_hz ?? snap.physHitzone;
+        if (getElement('phy_hz') && snap.phy_hz !== undefined) getElement('phy_hz').value = snap.phy_hz;
+        if (getElement('elem_hz') && snap.elem_hz !== undefined) getElement('elem_hz').value = snap.elem_hz;
+        if (getElement('phy_mv') && snap.phy_mv !== undefined) getElement('phy_mv').value = snap.phy_mv;
+        if (getElement('elem_mv') && snap.elem_mv !== undefined) getElement('elem_mv').value = snap.elem_mv;
         const elemHzVal = snap.elem_hz ?? snap.elemHitzone;
         const phyMvVal = snap.phy_mv ?? snap.motionRaw;
         const elemMvVal = snap.elem_mv ?? snap.motionElem;
-        if (getElement('physHitzone') && phyHzVal !== undefined) getElement('physHitzone').value = phyHzVal;
-        if (getElement('elemHitzone') && elemHzVal !== undefined) getElement('elemHitzone').value = elemHzVal;
-        if (getElement('motionRaw') && phyMvVal !== undefined) getElement('motionRaw').value = phyMvVal;
-        if (getElement('motionElem') && elemMvVal !== undefined) getElement('motionElem').value = elemMvVal;
+        if (getElement('phy_hz') && phyHzVal !== undefined) getElement('phy_hz').value = phyHzVal;
+        if (getElement('elem_hz') && elemHzVal !== undefined) getElement('elem_hz').value = elemHzVal;
+        if (getElement('phy_mv') && phyMvVal !== undefined) getElement('phy_mv').value = phyMvVal;
+        if (getElement('elem_mv') && elemMvVal !== undefined) getElement('elem_mv').value = elemMvVal;
 
         if (monsterDataMeta.initialized) {
             populateMonsterSelect(snap.monsterName || '', snap.partName || '', snap.monsterState || '', Boolean(snap.hitzoneManualOverride));
@@ -4150,8 +4173,8 @@
                 return;
             }
             btn?.classList.remove('hidden');
-            const pDmg = snap.result.phy_dam ?? snap.result.expectedPhys ?? 0;
-            const eDmg = snap.result.elem_dam ?? snap.result.expectedElem ?? 0;
+            const pDmg = snap.result.phy_dam ?? 0;
+            const eDmg = snap.result.elem_dam ?? 0;
             el.innerHTML = `
                 <div class="text-left space-y-1">
                     <div class="font-extrabold text-slate-900 truncate">${escapeHtml(WEAPON_TYPE_NAMES[snap.weaponType] || snap.weaponType)} · ${escapeHtml(snap.result.weaponName)}</div>
@@ -4398,22 +4421,20 @@
     function computeArtianStats() {
         const wType = getElement('artianWeaponType')?.value || 'GS';
         const elemType = getElement('artianElementType')?.value || 'fire';
-        const awakening = document.querySelector('input[name="artianAwakening"]:checked')?.value || 'normal';
-        const focusMap = { atk: 'attack', elem: 'element', aff: 'affinity', normal: 'normal' };
-        const focusKey = focusMap[awakening] || 'normal';
+        const focusKey = document.querySelector('input[name="artianAwakening"]:checked')?.value || 'normal';
 
         const normalEntry = ARTIAN_DB.focus?.[wType]?.normal;
         const focusEntry = ARTIAN_DB.focus?.[wType]?.[focusKey] || normalEntry;
         let weapon_atk = focusEntry ? focusEntry.weapon_atk : 190;
         let weapon_elem = focusEntry ? focusEntry.weapon_elem : 250;
-        let aff = focusEntry ? focusEntry.aff : 5;
+        let weapon_aff = focusEntry ? focusEntry.weapon_aff : 5;
         let sharp = 'white';
 
         let partAtk = 0, partAff = 0;
         for (let i = 1; i <= 3; i++) {
             const p = getElement(`artianPart${i}`)?.value || 'atk';
             if (p === 'atk') { weapon_atk += 5; partAtk++; }
-            else { aff += 5; partAff++; }
+            else { weapon_aff += 5; partAff++; }
         }
 
         let rAtk = 0, rElem = 0, rAff = 0, rSharp = 0, rAmmo = 0;
@@ -4426,10 +4447,10 @@
             if (!row) continue;
             weapon_atk += row.atk_add;
             weapon_elem += row.elem_add;
-            aff += row.aff;
+            weapon_aff += row.affinity_pct;
             if (row.atk_add) rAtk++;
             else if (row.elem_add) rElem++;
-            else if (row.aff) rAff++;
+            else if (row.affinity_pct) rAff++;
             else if (row.sharp_cap) rSharp++;
             else if (row.ammo_cap) rAmmo++;
         }
@@ -4442,7 +4463,7 @@
         if (rAmmo) tagParts.push(`장${rAmmo}`);
 
         const awakeningLabel = focusKey === 'normal' ? '기본' : (focusKey === 'attack' ? '공격 격화' : (focusKey === 'element' ? '속성 격화' : '회심 격화'));
-        return { wType, elemType, awakening, awakeningLabel, normalEntry, focusEntry, weapon_atk, weapon_elem, aff, sharp, partAtk, partAff, tag: tagParts.join('') || '기본' };
+        return { wType, elemType, awakening: focusKey, awakeningLabel, normalEntry, focusEntry, weapon_atk, weapon_elem, weapon_aff, sharp, partAtk, partAff, tag: tagParts.join('') || '기본' };
     }
 
     function updateArtianPreview() {
@@ -4451,11 +4472,11 @@
         if (getElement('artianSummaryTag')) getElement('artianSummaryTag').textContent = st.tag;
         if (getElement('artianResultRaw')) getElement('artianResultRaw').textContent = String(st.weapon_atk);
         if (getElement('artianResultElem')) getElement('artianResultElem').textContent = String(st.weapon_elem);
-        if (getElement('artianResultAff')) getElement('artianResultAff').textContent = `${st.aff}%`;
+        if (getElement('artianResultAff')) getElement('artianResultAff').textContent = `${st.weapon_aff}%`;
         if (getElement('artianResultSharp')) getElement('artianResultSharp').textContent = SHARPNESS_DATA[st.sharp]?.name || '하양';
         if (getElement('artianBaseBreakdown')) {
-            const base = st.normalEntry || { weapon_atk: 190, weapon_elem: 0, aff: 5 };
-            getElement('artianBaseBreakdown').textContent = `공 ${base.weapon_atk} / 속 ${base.weapon_elem} / 회 ${base.aff}%`;
+            const base = st.normalEntry || { weapon_atk: 190, weapon_elem: 0, weapon_aff: 5 };
+            getElement('artianBaseBreakdown').textContent = `공 ${base.weapon_atk} / 속 ${base.weapon_elem} / 회 ${base.weapon_aff}%`;
         }
         if (getElement('artianCraftBreakdown')) getElement('artianCraftBreakdown').textContent = `공격 ${st.partAtk} / 회심 ${st.partAff}`;
         if (getElement('artianAwakeningBreakdown')) getElement('artianAwakeningBreakdown').textContent = st.awakeningLabel;
@@ -4474,9 +4495,9 @@
         if (getElement('weaponType')) getElement('weaponType').value = st.wType;
         onWeaponChange(false);
         if (getElement('weaponPresetSelect')) getElement('weaponPresetSelect').value = 'manual';
-        if (getElement('baseRaw')) getElement('baseRaw').value = st.weapon_atk;
-        if (getElement('baseElement')) getElement('baseElement').value = st.weapon_elem;
-        if (getElement('baseAffinity')) getElement('baseAffinity').value = st.aff;
+        if (getElement('weapon_atk')) getElement('weapon_atk').value = st.weapon_atk;
+        if (getElement('weapon_elem')) getElement('weapon_elem').value = st.weapon_elem;
+        if (getElement('weapon_aff')) getElement('weapon_aff').value = st.weapon_aff;
         if (getElement('elementType')) {
             getElement('elementType').value = st.elemType;
             onElementTypeChange(false);
@@ -4494,7 +4515,7 @@
         const id = `art_${Date.now()}`;
         const name = `아티어 ${ELEMENT_STYLE_DATA[st.elemType]?.name || ''} (${st.tag})`;
         appState.gameDB.weapons.push({
-            id, type: st.wType, name, weapon_atk: st.weapon_atk, aff: st.aff, sharp: st.sharp, elemType: st.elemType, weapon_elem: st.weapon_elem
+            id, type: st.wType, name, weapon_atk: st.weapon_atk, weapon_aff: st.weapon_aff, sharp: st.sharp, elemType: st.elemType, weapon_elem: st.weapon_elem
         });
         persistCustomWeapons();
         refreshWeaponSpecificUI();
