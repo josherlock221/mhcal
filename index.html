@@ -1663,7 +1663,8 @@
         weaponSkills: `${DATA_DIR}/weapon_skills.csv`,
         glShell: `${DATA_DIR}/gl_shell.csv`,
         ammo: `${DATA_DIR}/ammo.csv`,
-        arrow: `${DATA_DIR}/arrow.csv`
+        arrow: `${DATA_DIR}/arrow.csv`,
+        artian: `${DATA_DIR}/artian.csv`
     };
     const MONSTER_CSV_URL = DATA_CSV_URLS.monsters;
 
@@ -1678,7 +1679,8 @@
         weaponSkills: { source: 'empty', count: 0, error: '', initialized: false },
         glShell: { source: 'empty', count: 0, error: '', initialized: false },
         ammo: { source: 'empty', count: 0, error: '', initialized: false },
-        arrow: { source: 'empty', count: 0, error: '', initialized: false }
+        arrow: { source: 'empty', count: 0, error: '', initialized: false },
+        artian: { source: 'empty', count: 0, error: '', initialized: false }
     };
     const monsterDataMeta = externalDataMeta.monsters;
 
@@ -1737,7 +1739,8 @@
             { key: 'weaponMechanics', label: '무기강화', url: DATA_CSV_URLS.weaponMechanics, unit: '종' },
             { key: 'glShell', label: '건랜스포격', url: DATA_CSV_URLS.glShell, unit: '건' },
             { key: 'ammo', label: '탄종', url: DATA_CSV_URLS.ammo, unit: '건' },
-            { key: 'arrow', label: '화살', url: DATA_CSV_URLS.arrow, unit: '건' }
+            { key: 'arrow', label: '화살', url: DATA_CSV_URLS.arrow, unit: '건' },
+            { key: 'artian', label: '아티어', url: DATA_CSV_URLS.artian, unit: '건' }
         ];
         const loadedCount = targets.filter(t => externalDataMeta[t.key]?.source === 'csv' || externalDataMeta[t.key]?.source === 'loader').length;
         const summaryLines = targets.map(t => {
@@ -2862,18 +2865,111 @@
         return true;
     }
 
+    let ARTIAN_DB = { focus: {}, reinforcements: [] };
+
+    function parseArtianCsvText(csvText) {
+        const lines = splitCsvLines(csvText);
+        if (lines.length === 0) return { focus: {}, reinforcements: [], count: 0 };
+
+        const firstCols = parseCsvLine(lines[0]);
+        const headerAlias = {
+            category:  ['category'],
+            id:        ['id'],
+            name:      ['name'],
+            level:     ['level'],
+            weapon:    ['weapon', 'weapons'],
+            atk_add:   ['atkadd'],
+            elem_add:  ['elemadd'],
+            aff:       ['affinitypct', 'aff'],
+            sharp_cap: ['sharpcap'],
+            ammo_cap:  ['ammocap']
+        };
+        const { colIdx, hasHeader } = mapCsvHeaders(firstCols, headerAlias);
+        if (!hasHeader || colIdx.category === undefined || colIdx.id === undefined) {
+            return { focus: {}, reinforcements: [], count: 0 };
+        }
+
+        const focus = {};
+        const reinforcements = [];
+        let count = 0;
+
+        for (let r = 1; r < lines.length; r++) {
+            const cols = parseCsvLine(lines[r]);
+            const category = String(cols[colIdx.category] || '').trim().toLowerCase();
+            const id = String(cols[colIdx.id] || '').trim();
+            if (!category || !id) continue;
+
+            const name = colIdx.name !== undefined ? String(cols[colIdx.name] || '').trim() : id;
+            const level = colIdx.level !== undefined ? String(cols[colIdx.level] || '').trim() : '';
+            const weaponRaw = colIdx.weapon !== undefined ? String(cols[colIdx.weapon] || '').trim() : 'all';
+            const weapons = parseCsvWeaponList(weaponRaw); // null === all
+            const atk_add = colIdx.atk_add !== undefined ? (parseCsvNumber(cols[colIdx.atk_add], 0) ?? 0) : 0;
+            const elem_add = colIdx.elem_add !== undefined ? (parseCsvNumber(cols[colIdx.elem_add], 0) ?? 0) : 0;
+            const aff = colIdx.aff !== undefined ? (parseCsvNumber(cols[colIdx.aff], 0) ?? 0) : 0;
+            const sharp_cap = colIdx.sharp_cap !== undefined ? (parseCsvNumber(cols[colIdx.sharp_cap], 0) ?? 0) : 0;
+            const ammo_cap = colIdx.ammo_cap !== undefined ? (parseCsvNumber(cols[colIdx.ammo_cap], 0) ?? 0) : 0;
+
+            if (category === 'focus') {
+                const wCode = normalizeWeaponCode(weaponRaw);
+                if (!wCode) continue;
+                if (!focus[wCode]) focus[wCode] = {};
+                focus[wCode][id] = { id, name, weapon_atk: atk_add, weapon_elem: elem_add, aff };
+                count++;
+            } else if (category === 'reinforcement') {
+                reinforcements.push({ id, name, level, weapons, atk_add, elem_add, aff, sharp_cap, ammo_cap });
+                count++;
+            }
+        }
+        return { focus, reinforcements, count };
+    }
+
+    async function loadArtianCsv(forceReload = false) {
+        const meta = externalDataMeta.artian;
+        if (!forceReload && meta.initialized) return false;
+
+        const res = await fetchCsvText(DATA_CSV_URLS.artian);
+        if (!res.ok) {
+            meta.source = 'empty';
+            meta.count = 0;
+            meta.error = res.reason || '로드 실패';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
+
+        const parsed = parseArtianCsvText(res.text);
+        if (parsed.count === 0) {
+            meta.source = 'empty';
+            meta.count = 0;
+            meta.error = '파싱 결과 없음';
+            meta.initialized = true;
+            updateDataSourceStatusUI();
+            return false;
+        }
+
+        ARTIAN_DB = { focus: parsed.focus, reinforcements: parsed.reinforcements };
+        meta.source = 'csv';
+        meta.count = parsed.count;
+        meta.error = '';
+        meta.initialized = true;
+        updateDataSourceStatusUI();
+        initArtianSelectors();
+        return true;
+    }
+
     async function reloadAllExternalData(isManual = false) {
         externalDataMeta.loading = true;
         updateDataSourceStatusUI();
         try {
-            const [skillUpdated, monsterUpdated, weaponSkillsUpdated, weaponMechanicsUpdated, glShellUpdated, ammoUpdated, arrowUpdated] = await Promise.all([
+            const [skillUpdated, monsterUpdated, weaponSkillsUpdated, weaponMechanicsUpdated, glShellUpdated, ammoUpdated, arrowUpdated, artianUpdated] = await Promise.all([
                 loadSkillsData(true),
                 loadMonsterData(true),
                 loadWeaponSkillsCsv(true),
                 loadWeaponMechanicsCsv(true),
                 loadGlShellCsv(true),
                 loadAmmoCsv(true),
-                loadArrowCsv(true)
+                loadArrowCsv(true),
+                loadArtianCsv(true)
             ]);
             if (skillUpdated || weaponSkillsUpdated || weaponMechanicsUpdated || glShellUpdated || ammoUpdated || arrowUpdated) {
                 renderAllSectors();
@@ -2890,7 +2986,8 @@
                     externalDataMeta.weaponMechanics.source === 'csv' ? '무기강화' : null,
                     externalDataMeta.glShell.source === 'csv' ? '건랜스포격' : null,
                     externalDataMeta.ammo.source === 'csv' ? '탄종' : null,
-                    externalDataMeta.arrow.source === 'csv' ? '화살' : null
+                    externalDataMeta.arrow.source === 'csv' ? '화살' : null,
+                    externalDataMeta.artian.source === 'csv' ? '아티어' : null
                 ].filter(Boolean);
                 showToast(loaded.length > 0 ? `외부 CSV 동기화 완료 (${loaded.join(', ')})` : '로컬 환경이거나 CSV를 찾지 못해 내장 데이터를 유지합니다.');
             }
@@ -4231,20 +4328,31 @@
     }
 
     function initArtianSelectors() {
-        const opts = [
-            { v: 'atk', l: '기초공격력 강화 (+5)' },
-            { v: 'elem', l: '속성 강화 (+20)' },
-            { v: 'aff', l: '회심률 강화 (+5%)' },
-            { v: 'sharp', l: '예리도 강화 (+30)' }
-        ];
+        const wType = getElement('artianWeaponType')?.value || 'GS';
+        const availReinforce = ARTIAN_DB.reinforcements.filter(r => r.weapons === null || r.weapons.includes(wType));
+        const typeMap = new Map();
+        availReinforce.forEach(r => {
+            if (!typeMap.has(r.id)) typeMap.set(r.id, { id: r.id, name: r.name, levels: [] });
+            typeMap.get(r.id).levels.push(r.level);
+        });
+        const typeList = Array.from(typeMap.values());
+
         for (let i = 1; i <= 5; i++) {
             const typeSel = getElement(`artianReinforce${i}`);
             const lvSel = getElement(`artianReinforceLv${i}`);
-            if (typeSel) {
-                typeSel.innerHTML = opts.map(o => `<option value="${o.v}" ${i <= 4 ? (o.v === 'atk' ? 'selected' : '') : (o.v === 'sharp' ? 'selected' : '')}>${o.l}</option>`).join('');
-            }
-            if (lvSel) {
-                lvSel.innerHTML = `<option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="EX">EX</option>`;
+            if (!typeSel || !lvSel) continue;
+
+            if (typeList.length > 0) {
+                const prevType = typeSel.value;
+                typeSel.innerHTML = typeList.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+                typeSel.value = typeMap.has(prevType) ? prevType : typeList[0].id;
+                const curLevels = typeMap.get(typeSel.value)?.levels || ['1'];
+                const prevLv = lvSel.value;
+                lvSel.innerHTML = curLevels.map(lv => `<option value="${escapeHtml(lv)}">${escapeHtml(lv)}</option>`).join('');
+                lvSel.value = curLevels.includes(prevLv) ? prevLv : curLevels[curLevels.length - 1];
+            } else {
+                typeSel.innerHTML = `<option value="reinforcement_attack_boost">공격력 강화</option>`;
+                lvSel.innerHTML = `<option value="1">1</option>`;
             }
         }
         updateArtianPreview();
@@ -4254,15 +4362,14 @@
         const wType = getElement('artianWeaponType')?.value || 'GS';
         const elemType = getElement('artianElementType')?.value || 'fire';
         const awakening = document.querySelector('input[name="artianAwakening"]:checked')?.value || 'atk';
+        const focusMap = { atk: 'attack', elem: 'element', aff: 'affinity', normal: 'normal' };
+        const focusKey = focusMap[awakening] || 'attack';
 
-        let weapon_atk = 190;
-        let weapon_elem = 250;
-        let aff = 5;
+        const focusEntry = ARTIAN_DB.focus?.[wType]?.[focusKey] || ARTIAN_DB.focus?.[wType]?.normal;
+        let weapon_atk = focusEntry ? focusEntry.weapon_atk : 190;
+        let weapon_elem = focusEntry ? focusEntry.weapon_elem : 250;
+        let aff = focusEntry ? focusEntry.aff : 5;
         let sharp = 'white';
-
-        if (awakening === 'atk') { weapon_atk += 10; aff -= 5; }
-        else if (awakening === 'elem') { weapon_elem += 40; }
-        else if (awakening === 'aff') { aff += 10; }
 
         let partAtk = 0, partAff = 0;
         for (let i = 1; i <= 3; i++) {
@@ -4271,13 +4378,22 @@
             else { aff += 5; partAff++; }
         }
 
-        let rAtk = 0, rElem = 0, rAff = 0, rSharp = 0;
+        let rAtk = 0, rElem = 0, rAff = 0, rSharp = 0, rAmmo = 0;
         for (let i = 1; i <= 5; i++) {
-            const rType = getElement(`artianReinforce${i}`)?.value || 'atk';
-            if (rType === 'atk') { weapon_atk += 5; rAtk++; }
-            else if (rType === 'elem') { weapon_elem += 20; rElem++; }
-            else if (rType === 'aff') { aff += 5; rAff++; }
-            else if (rType === 'sharp') { rSharp++; }
+            const rId = getElement(`artianReinforce${i}`)?.value || '';
+            const rLv = getElement(`artianReinforceLv${i}`)?.value || '';
+            const row = ARTIAN_DB.reinforcements.find(r =>
+                r.id === rId && r.level === rLv && (r.weapons === null || r.weapons.includes(wType))
+            );
+            if (!row) continue;
+            weapon_atk += row.atk_add;
+            weapon_elem += row.elem_add;
+            aff += row.aff;
+            if (row.atk_add) rAtk++;
+            else if (row.elem_add) rElem++;
+            else if (row.aff) rAff++;
+            else if (row.sharp_cap) rSharp++;
+            else if (row.ammo_cap) rAmmo++;
         }
 
         const tagParts = [];
@@ -4285,6 +4401,7 @@
         if (rElem) tagParts.push(`속${rElem}`);
         if (rAff) tagParts.push(`회${rAff}`);
         if (rSharp) tagParts.push(`예${rSharp}`);
+        if (rAmmo) tagParts.push(`장${rAmmo}`);
 
         return { wType, elemType, awakening, weapon_atk, weapon_elem, aff, sharp, partAtk, partAff, tag: tagParts.join('') || '기본' };
     }
