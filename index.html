@@ -1407,12 +1407,12 @@
     }
 
     const NON_META_SKILL_IDS = new Set([
-        'elemResistanceConv', 'bludgeoner', 'chargeUp', 'drawPowerWeapon',
-        'flamingChef', 'roastedPoacher', 'darknessWeapon', 'powerstoneWeapon',
-        'ballistics', 'riven', 'disasterResponse', 'seriesRecklessTable',
-        'seriesBindCounter', 'seriesBattleCry', 'mealWhimsy', 'mealSwimmer',
-        'mealBulwark', 'mealHeroics', 'mealRest', 'synergyProgram',
-        'slickedBlade', 'resonanceMelee', 'seriesResonanceRange', 'groupFortify'
+        '구운 포수수', '내성 변환', '둔기 사용', '발도술[힘]', '불꽃 요리사',
+        '심안', '차지마스터', '파워스톤', '특수 사격 강화', '공세',
+        '속성 변환', '속성 흡수', '앙심', '연찬', '완전 충전',
+        '물에 젖은 명검', '연계 프로그램', '공명: 근거리', '식사 변덕술',
+        '식사 수영술', '식사 억지술', '식사 휴식술', '타마미츠네 붉은 거품',
+        '격려', '공명: 원거리', '만용의 식탁', '전투의 함성'
     ]);
 
     const ALWAYS_ON_SKILL_IDS = new Set([
@@ -3214,7 +3214,7 @@
             let visibleCount = 0;
 
             const rowsHtml = items.map(item => {
-                const isNonMeta = NON_META_SKILL_IDS.has(item.id);
+                const isNonMeta = NON_META_SKILL_IDS.has(item.id) || NON_META_SKILL_IDS.has(item.name);
                 const isActiveNow = item.type !== 'ref' && (parseFloat(appState.itemStates[item.id]?.val) || 0) > 0;
                 const isHidden = appState.hideAllNonMeta && isNonMeta && !isActiveNow;
                 if (!isHidden) visibleCount++;
