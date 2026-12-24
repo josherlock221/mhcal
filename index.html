@@ -3285,10 +3285,17 @@
         const wType = getElement('weaponType')?.value || 'GS';
         const physType = getWeaponPhysicalDamageType(wType);
         const isBG = wType === 'LBG' || wType === 'HBG';
+        const isGL = wType === 'GL';
         const bgAmmoData = isBG ? getSelectedBowgunAmmoData() : null;
+        let glShellMotion = null;
+        if (isGL) {
+            const mId = getElement('motionPresetSelect')?.value;
+            const glMotions = getGunlanceShellMotions(getElement('glShellType')?.value, getElement('glShellPower')?.value);
+            glShellMotion = glMotions.find(x => x.id === mId) || null;
+        }
         const activeElem = isBG
             ? (bgAmmoData?.forceElemType || '')
-            : (getElement('elementType')?.value || 'fire');
+            : (glShellMotion?.elemType || (getElement('elementType')?.value || 'fire'));
         const elem_hz = (activeElem && hz[activeElem] !== undefined) ? hz[activeElem] : 0;
 
         const physEl = getElement(MONSTER_DOM.physInput);
@@ -3589,44 +3596,16 @@
         }
         if (recalc) calculateDamage();
     }
-    function applyMonsterPartHitzone(recalc = true) {
-        const monster = getSelectedMonsterEntry();
-        const partName = getElement(MONSTER_DOM.partSelect)?.value || '';
-        const stateName = getElement(MONSTER_DOM.stateSelect)?.value || '';
-        const hz = monster?.parts?.[partName]?.[stateName];
-        if (!hz) {
-            updateMonsterStatusBadge();
-            if (recalc) calculateDamage();
-            return;
+
+    function onElementTypeChange(recalc = true) {
+        const el = getElement('elementType');
+        if (el) {
+            const elemKey = el.value || 'fire';
+            const style = ELEMENT_STYLE_DATA[elemKey] || ELEMENT_STYLE_DATA.fire;
+            el.className = `${style.selectCls} rounded px-1 py-0.5 text-center text-[10px] font-bold outline-none cursor-pointer transition`;
+            STATE.weapon.elementType = elemKey;
         }
-
-        STATE.context.monsterName = monster.name;
-        STATE.context.partName = partName;
-        STATE.context.monsterState = stateName;
-        STATE.context.hitzoneManualOverride = false;
-
-        const wType = getElement('weaponType')?.value || 'GS';
-        const physType = getWeaponPhysicalDamageType(wType);
-        const isBG = wType === 'LBG' || wType === 'HBG';
-        const isGL = wType === 'GL';
-        const bgAmmoData = isBG ? getSelectedBowgunAmmoData() : null;
-        let glShellMotion = null;
-        if (isGL) {
-            const mId = getElement('motionPresetSelect')?.value;
-            const glMotions = getGunlanceShellMotions(getElement('glShellType')?.value, getElement('glShellPower')?.value);
-            glShellMotion = glMotions.find(x => x.id === mId) || null;
-        }
-        const activeElem = isBG
-            ? (bgAmmoData?.forceElemType || '')
-            : (glShellMotion?.elemType || (getElement('elementType')?.value || 'fire'));
-        const elem_hz = (activeElem && hz[activeElem] !== undefined) ? hz[activeElem] : 0;
-
-        const physEl = getElement(MONSTER_DOM.physInput);
-        const elemEl = getElement(MONSTER_DOM.elemInput);
-        if (physEl) physEl.value = hz[physType] ?? 0;
-        if (elemEl) elemEl.value = elem_hz;
-
-        updateMonsterStatusBadge();
+        syncMonsterHitzoneIfSelected();
         if (recalc) calculateDamage();
     }
 
@@ -3885,6 +3864,12 @@
         const elemType = isBG
             ? (getSelectedBowgunAmmoData().forceElemType || STATE.weapon.elementType)
             : (glShellMotion?.elemType || STATE.weapon.elementType);
+
+        const sharpKey = STATE.sharpness.key;
+        const sharpObj = SHARPNESS_DATA[sharpKey] || SHARPNESS_DATA.white;
+        let phy_dam_mult = isSharp ? sharpObj.phy_dam_mult : 1;
+        let elem_dam_mult = isSharp ? sharpObj.elem_dam_mult : 1;
+
         if (getElement('sharpRawVal')) getElement('sharpRawVal').textContent = `물리 보정 ×${phy_dam_mult.toFixed(2)}`;
         if (getElement('sharpElemVal')) getElement('sharpElemVal').textContent = `속성 보정 ×${elem_dam_mult.toFixed(2)}`;
 
