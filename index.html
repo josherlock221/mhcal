@@ -294,12 +294,12 @@
                             <div id="basicRow_baseElement" class="sector-grid-row px-2.5 py-1.5">
                                 <div class="flex items-center gap-1 min-w-0">
                                     <span class="font-semibold text-slate-900 truncate">무기 속성치</span>
-                                    <select id="elementType" onchange="onElementTypeChange(true)" class="bg-red-50 border border-red-300 text-red-700 text-[10px] font-bold rounded px-1 py-0.5 outline-none cursor-pointer transition">
-                                        <option value="fire" selected>불</option>
-                                        <option value="water">물</option>
-                                        <option value="thunder">번개</option>
-                                        <option value="ice">얼음</option>
-                                        <option value="dragon">용</option>
+                                    <select id="elementType" onchange="onElementTypeChange(true)" class="bg-red-50 border border-red-300 text-red-700 rounded px-1 py-0.5 text-center text-[10px] font-bold outline-none cursor-pointer transition">
+                                        <option value="fire" selected class="bg-white text-red-700">불</option>
+                                        <option value="water" class="bg-white text-blue-700">물</option>
+                                        <option value="thunder" class="bg-white text-amber-800">번개</option>
+                                        <option value="ice" class="bg-white text-sky-700">얼음</option>
+                                        <option value="dragon" class="bg-white text-purple-700">용</option>
                                     </select>
                                 </div>
                                 <div class="px-0.5">
@@ -3564,7 +3564,7 @@
         const el = getElement('elementType');
         if (!el) return;
         const style = ELEMENT_STYLE_DATA[el.value] || ELEMENT_STYLE_DATA.fire;
-        el.className = `border text-[10px] font-bold rounded px-1 py-0.5 outline-none cursor-pointer transition ${style.selectCls}`;
+        el.className = `border rounded px-1 py-0.5 text-center text-[10px] font-bold outline-none cursor-pointer transition ${style.selectCls}`;
         syncMonsterHitzoneIfSelected();
         if (recalc) calculateDamage();
     }
