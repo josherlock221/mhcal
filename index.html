@@ -345,21 +345,6 @@
                                 <div class="text-right text-mh-muted text-[11px]">상시</div>
                             </div>
 
-                            <div id="basicRow_meleeBuff" class="hidden sector-grid-row px-2.5 py-1.5">
-                                <div id="weaponBuffLabel" class="font-semibold text-slate-900 truncate">무기 강화</div>
-                                <div class="px-0.5">
-                                    <select id="weaponBuffActive" onchange="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition"></select>
-                                </div>
-                                <div class="flex flex-col items-center justify-center leading-tight">
-                                    <div id="weaponBuffVal1" class="font-mono text-[11px] text-mh-muted whitespace-nowrap">공격력 ×1</div>
-                                    <div id="weaponBuffVal2" class="hidden font-mono text-[11px] text-mh-muted whitespace-nowrap">속성치 ×1</div>
-                                </div>
-                                <div class="flex items-center justify-end gap-0.5">
-                                    <input type="number" id="weaponBuffUptime" value="100" min="0" max="100" oninput="calculateDamage()" class="uptime-input w-12 bg-white border border-mh-border text-slate-700 rounded px-1 py-0.5 text-center font-bold outline-none">
-                                    <span class="text-[10px] text-mh-muted">%</span>
-                                </div>
-                            </div>
-
                             <div id="basicRow_glShelling" class="hidden sector-grid-row px-2.5 py-1.5">
                                 <div class="font-semibold text-slate-900">포격 타입/포격력</div>
                                 <div class="px-0.5 flex flex-col gap-0.5">
@@ -388,6 +373,36 @@
                                     <div id="bgAmmoVal2" class="font-mono text-[11px] text-mh-muted whitespace-nowrap">탄 속성치 0</div>
                                 </div>
                                 <div class="text-right text-mh-muted text-[11px]">상시</div>
+                            </div>
+
+                            <div id="basicRow_meleeBuff" class="hidden sector-grid-row px-2.5 py-1.5">
+                                <div id="weaponBuffLabel" class="font-semibold text-slate-900 truncate">무기 강화</div>
+                                <div class="px-0.5">
+                                    <select id="weaponBuffActive" onchange="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition"></select>
+                                </div>
+                                <div class="flex flex-col items-center justify-center leading-tight">
+                                    <div id="weaponBuffVal1" class="font-mono text-[11px] text-mh-muted whitespace-nowrap">공격력 ×1</div>
+                                    <div id="weaponBuffVal2" class="hidden font-mono text-[11px] text-mh-muted whitespace-nowrap">속성치 ×1</div>
+                                </div>
+                                <div class="flex items-center justify-end gap-0.5">
+                                    <input type="number" id="weaponBuffUptime" value="100" min="0" max="100" oninput="calculateDamage()" class="uptime-input w-12 bg-white border border-mh-border text-slate-700 rounded px-1 py-0.5 text-center font-bold outline-none">
+                                    <span class="text-[10px] text-mh-muted">%</span>
+                                </div>
+                            </div>
+
+                            <div id="basicRow_meleeBuff2" class="hidden sector-grid-row px-2.5 py-1.5">
+                                <div id="weaponBuffLabel2" class="font-semibold text-slate-900 truncate">병 종류</div>
+                                <div class="px-0.5">
+                                    <select id="weaponBuffActive2" onchange="calculateDamage()" class="w-full bg-white border border-mh-border text-slate-700 rounded px-1 py-1 text-center font-bold outline-none cursor-pointer transition"></select>
+                                </div>
+                                <div class="flex flex-col items-center justify-center leading-tight">
+                                    <div id="weaponBuff2Val1" class="font-mono text-[11px] text-mh-muted whitespace-nowrap">유탄병</div>
+                                    <div id="weaponBuff2Val2" class="hidden font-mono text-[11px] text-mh-muted whitespace-nowrap">속성치 ×1</div>
+                                </div>
+                                <div class="flex items-center justify-end gap-0.5">
+                                    <input type="number" id="weaponBuffUptime2" value="100" min="0" max="100" oninput="calculateDamage()" class="uptime-input w-12 bg-white border border-mh-border text-slate-700 rounded px-1 py-0.5 text-center font-bold outline-none">
+                                    <span class="text-[10px] text-mh-muted">%</span>
+                                </div>
                             </div>
 
                             <div id="basicRow_bowArrow" class="hidden sector-grid-row px-2.5 py-1.5">
@@ -1472,6 +1487,8 @@
         weaponBuff: {
             value: '0',
             uptime: 100,
+            value2: '0',
+            uptime2: 100,
             bgRapidFire: 0,
             bgChaseShot: 0,
             bowCoating: 'power',
@@ -2481,6 +2498,7 @@
 
         const firstCols = parseCsvLine(lines[0]);
         const headerAlias = {
+            id:            ['id'],
             weapon:        ['weapons'],
             label:         ['name'],
             value:         ['cond'],
@@ -2495,19 +2513,29 @@
         if (!hasHeader || colIdx.weapon === undefined || colIdx.value === undefined) return {};
 
         const result = {};
+        const groupMaps = {};
         for (let r = 1; r < lines.length; r++) {
             const cols = parseCsvLine(lines[r]);
             const wCode = normalizeWeaponCode(cols[colIdx.weapon]);
             const value = String(cols[colIdx.value] || '').trim();
             if (!wCode || !value) continue;
 
+            const groupId = colIdx.id !== undefined ? String(cols[colIdx.id] || '').trim() : 'default';
             const groupLabel = colIdx.label !== undefined ? String(cols[colIdx.label] || '').trim() : '무기 강화';
             const optLabel = colIdx.optLabel !== undefined ? String(cols[colIdx.optLabel] || '').trim() : value;
 
-            if (!result[wCode]) {
-                result[wCode] = { label: groupLabel || '무기 강화', defaultVal: value, options: [] };
+            if (!groupMaps[wCode]) groupMaps[wCode] = {};
+            if (!groupMaps[wCode][groupId]) {
+                const group = { id: groupId, label: groupLabel || '무기 강화', defaultVal: value, options: [] };
+                groupMaps[wCode][groupId] = group;
+                if (!result[wCode]) {
+                    result[wCode] = group;
+                    result[wCode].extraGroups = [];
+                } else {
+                    result[wCode].extraGroups.push(group);
+                }
             }
-            result[wCode].options.push({
+            groupMaps[wCode][groupId].options.push({
                 value,
                 label: optLabel || value,
                 atk_mult: colIdx.atk_mult !== undefined ? (parseCsvNumber(cols[colIdx.atk_mult], 1) ?? 1) : 1,
@@ -3497,6 +3525,7 @@
         getElement('section_bowArrow')?.classList.toggle('hidden', !isBow);
 
         const buffRow = getElement('basicRow_meleeBuff');
+        const buffRow2 = getElement('basicRow_meleeBuff2');
         const buffCfg = DB.weaponBuffs.weapons[wType];
         if (buffRow && buffCfg) {
             buffRow.classList.remove('hidden');
@@ -3510,6 +3539,21 @@
             }
         } else if (buffRow) {
             buffRow.classList.add('hidden');
+        }
+
+        const buffCfg2 = buffCfg?.extraGroups?.[0] || null;
+        if (buffRow2 && buffCfg2) {
+            buffRow2.classList.remove('hidden');
+            const labelEl2 = getElement('weaponBuffLabel2');
+            if (labelEl2) labelEl2.textContent = buffCfg2.label;
+            const selEl2 = getElement('weaponBuffActive2');
+            if (selEl2) {
+                const prev2 = selEl2.value;
+                selEl2.innerHTML = buffCfg2.options.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+                selEl2.value = buffCfg2.options.some(o => o.value === prev2) ? prev2 : buffCfg2.defaultVal;
+            }
+        } else if (buffRow2) {
+            buffRow2.classList.add('hidden');
         }
 
         const wPresetEl = getElement('weaponPresetSelect');
@@ -3662,6 +3706,7 @@
     function resetAllConditions() {
         initDefaultItemStates();
         if (getElement('weaponBuffActive')) getElement('weaponBuffActive').value = DB.weaponBuffs.weapons[getElement('weaponType')?.value]?.defaultVal ?? '0';
+        if (getElement('weaponBuffActive2')) getElement('weaponBuffActive2').value = DB.weaponBuffs.weapons[getElement('weaponType')?.value]?.extraGroups?.[0]?.defaultVal ?? '0';
         if (getElement('critEnabled')) getElement('critEnabled').value = '1';
         if (getElement('bgRapidFire')) getElement('bgRapidFire').value = '0';
         if (getElement('bgChaseShot')) getElement('bgChaseShot').value = '0';
@@ -3674,6 +3719,7 @@
     function resetAllUptimes() {
         Object.values(STATE.skills).forEach(st => { st.uptime = 100; });
         if (getElement('weaponBuffUptime')) getElement('weaponBuffUptime').value = 100;
+        if (getElement('weaponBuffUptime2')) getElement('weaponBuffUptime2').value = 100;
         if (getElement('bowCoatingUptime')) getElement('bowCoatingUptime').value = 100;
         renderAllSectors();
         calculateDamage();
@@ -3694,6 +3740,8 @@
 
         STATE.weaponBuff.value = getElement('weaponBuffActive')?.value || '0';
         STATE.weaponBuff.uptime = sanitizeNumber(getElement('weaponBuffUptime')?.value, 100, 0, 100);
+        STATE.weaponBuff.value2 = getElement('weaponBuffActive2')?.value || '0';
+        STATE.weaponBuff.uptime2 = sanitizeNumber(getElement('weaponBuffUptime2')?.value, 100, 0, 100);
         STATE.weaponBuff.bgRapidFire = Number(getElement('bgRapidFire')?.value || 0);
         STATE.weaponBuff.bgChaseShot = Number(getElement('bgChaseShot')?.value || 0);
         STATE.weaponBuff.bowCoating = getElement('bowCoating')?.value || 'power';
@@ -3845,21 +3893,27 @@
 
         const buffCfg = DB.weaponBuffs.weapons[wType];
         if (buffCfg) {
-            const opt = buffCfg.options.find(o => o.value === STATE.weaponBuff.value) || buffCfg.options[0];
-            const up = STATE.weaponBuff.uptime / 100;
-            atk_add += (opt.atk_add || 0) * up;
-            atk_mult *= 1 + ((opt.atk_mult || 1) - 1) * up;
-            elem_mult *= 1 + ((opt.elem_mult || 1) - 1) * up;
-            phy_dam_mult *= 1 + ((opt.phy_dam_mult || 1) - 1) * up;
-            elem_dam_mult *= 1 + ((opt.elem_dam_mult || 1) - 1) * up;
+            const applyBuffCfg = (cfg, value, uptime, v1Id, v2Id) => {
+                const opt = cfg.options.find(o => o.value === value) || cfg.options[0];
+                const up = uptime / 100;
+                atk_add += (opt.atk_add || 0) * up;
+                atk_mult *= 1 + ((opt.atk_mult || 1) - 1) * up;
+                elem_mult *= 1 + ((opt.elem_mult || 1) - 1) * up;
+                phy_dam_mult *= 1 + ((opt.phy_dam_mult || 1) - 1) * up;
+                elem_dam_mult *= 1 + ((opt.elem_dam_mult || 1) - 1) * up;
 
-            const v1El = getElement('weaponBuffVal1');
-            const v2El = getElement('weaponBuffVal2');
-            if (v1El) v1El.textContent = opt.atk_add ? `공격력 +${opt.atk_add}` : (opt.phy_dam_mult !== 1 ? `물리 보정 ×${opt.phy_dam_mult.toFixed(2)}` : `공격력 ×${(opt.atk_mult || 1).toFixed(2)}`);
-            if (v2El) {
-                const hasElem = (opt.elem_mult && opt.elem_mult !== 1) || (opt.elem_dam_mult && opt.elem_dam_mult !== 1);
-                v2El.classList.toggle('hidden', !hasElem);
-                if (hasElem) v2El.textContent = opt.elem_dam_mult !== 1 ? `속성 보정 ×${opt.elem_dam_mult.toFixed(2)}` : `속성치 ×${opt.elem_mult.toFixed(2)}`;
+                const v1El = getElement(v1Id);
+                const v2El = getElement(v2Id);
+                if (v1El) v1El.textContent = opt.atk_add ? `공격력 +${opt.atk_add}` : (opt.phy_dam_mult !== 1 ? `물리 보정 ×${opt.phy_dam_mult.toFixed(2)}` : (opt.atk_mult !== 1 ? `공격력 ×${opt.atk_mult.toFixed(2)}` : opt.label));
+                if (v2El) {
+                    const hasElem = (opt.elem_mult && opt.elem_mult !== 1) || (opt.elem_dam_mult && opt.elem_dam_mult !== 1);
+                    v2El.classList.toggle('hidden', !hasElem);
+                    if (hasElem) v2El.textContent = opt.elem_dam_mult !== 1 ? `속성 보정 ×${opt.elem_dam_mult.toFixed(2)}` : `속성치 ×${opt.elem_mult.toFixed(2)}`;
+                }
+            };
+            applyBuffCfg(buffCfg, STATE.weaponBuff.value, STATE.weaponBuff.uptime, 'weaponBuffVal1', 'weaponBuffVal2');
+            if (buffCfg.extraGroups?.[0]) {
+                applyBuffCfg(buffCfg.extraGroups[0], STATE.weaponBuff.value2, STATE.weaponBuff.uptime2, 'weaponBuff2Val1', 'weaponBuff2Val2');
             }
         }
 
@@ -4047,6 +4101,8 @@
             sharpness: STATE.sharpness.key,
             weaponBuff: STATE.weaponBuff.value,
             weaponBuffUptime: STATE.weaponBuff.uptime,
+            weaponBuff2: STATE.weaponBuff.value2,
+            weaponBuffUptime2: STATE.weaponBuff.uptime2,
             bgRapidFire: STATE.weaponBuff.bgRapidFire,
             bgChaseShot: STATE.weaponBuff.bgChaseShot,
             bowCoating: STATE.weaponBuff.bowCoating,
@@ -4113,6 +4169,8 @@
         }
         if (getElement('weaponBuffActive') && snap.weaponBuff !== undefined) getElement('weaponBuffActive').value = snap.weaponBuff;
         if (getElement('weaponBuffUptime') && snap.weaponBuffUptime !== undefined) getElement('weaponBuffUptime').value = snap.weaponBuffUptime;
+        if (getElement('weaponBuffActive2') && snap.weaponBuff2 !== undefined) getElement('weaponBuffActive2').value = snap.weaponBuff2;
+        if (getElement('weaponBuffUptime2') && snap.weaponBuffUptime2 !== undefined) getElement('weaponBuffUptime2').value = snap.weaponBuffUptime2;
         if (getElement('critEnabled') && snap.critEnabled !== undefined) getElement('critEnabled').value = snap.critEnabled;
         if (getElement('enrageMultiplier') && snap.enrageMultiplier !== undefined) getElement('enrageMultiplier').value = Number(snap.enrageMultiplier).toFixed(2);
         if (getElement('phy_hz') && snap.phy_hz !== undefined) getElement('phy_hz').value = snap.phy_hz;
